@@ -31,6 +31,7 @@ CHANNELS = {
     "TNT Sports 1": "TNT Sports 1 UK",
     "TNT Sports 2": "TNT Sports 2 UK",
     "TNT Sports 3": "TNT Sports 3 UK",
+    "TNT Sports 4": "TNT Sports 4 UK",
     "Sky Sports Main Event": "Sky Sports Main Event UK",
     "Sky Sports Premier League": "Sky Sports Premier League UK",
     "Sky Sports Football": "Sky Sports Football UK",
