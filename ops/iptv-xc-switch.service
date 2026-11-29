@@ -1,0 +1,13 @@
+[Unit]
+Description=Verify and switch failed main M3U entries to vetted XC sources
+After=network-online.target
+
+[Service]
+Type=oneshot
+User=ubuntu
+Group=ubuntu
+WorkingDirectory=/home/ubuntu/iptv-epg
+Environment=HOME=/home/ubuntu
+ExecStart=/bin/bash /home/ubuntu/.hermes/profiles/code/scripts/iptv_xc_switch_tick.sh
+TimeoutStartSec=8min
+UMask=0077

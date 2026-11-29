@@ -63,7 +63,9 @@ def url_parts(url):
         raise ProbeError("unsupported_url") from exc
 
 
-def get(url, limit, deadline, *, sample=False, use_range=True, same_origin=False):
+def get(url, limit, deadline, *, sample=False, use_range=True, same_origin=False, proof_header=None):
+    if proof_header is not None and not same_origin:
+        raise ValueError("xc_proof_requires_same_origin")
     origin = None
     for _ in range(4):
         p, port = url_parts(url)
@@ -83,6 +85,8 @@ def get(url, limit, deadline, *, sample=False, use_range=True, same_origin=False
         if p.query:
             target += "?" + p.query
         headers = {"User-Agent": UA, "Accept-Encoding": "identity"}
+        if proof_header is not None:
+            headers["X-XC-Proof"] = proof_header
         if sample and use_range:
             headers["Range"] = f"bytes=0-{limit-1}"
         for ip in addresses[:4]:
@@ -152,10 +156,11 @@ def manifest(lines):
     return out
 
 
-def media_samples(url, deadline):
+def media_samples(url, deadline, *, fetch=None, min_height=0):
+    fetch = fetch or get
     for _ in range(4):
         # The first request can also be a continuous, extensionless TS.
-        final, body = get(url, MANIFEST_LIMIT, deadline, sample=True, use_range=False)
+        final, body = fetch(url, MANIFEST_LIMIT, deadline, sample=True, use_range=False)
         body = body.removeprefix(b"\xef\xbb\xbf")
         if not body.startswith(b"#EXTM3U"):
             if b"<MPD" in body[:32768] or b"ContentProtection" in body[:32768]:
@@ -176,9 +181,10 @@ def media_samples(url, deadline):
         pairs = manifest(lines)
         variants = [(height, uri) for height, uri in pairs if height is not None]
         if variants:
+            ceiling = max(1080, min_height)
             def preference(item):
                 height = item[0]
-                return (height <= 1080, height if height <= 1080 else -height)
+                return (height <= ceiling, height if height <= ceiling else -height)
             url = urljoin(final, max(variants, key=preference)[1])
             continue
         segments = [uri for _, uri in pairs]
@@ -190,14 +196,14 @@ def media_samples(url, deadline):
                 match = re.search(r'URI="([^"]+)"', line)
                 if not match or "BYTERANGE" in line:
                     raise ProbeError("byterange_unsupported")
-                init = get(urljoin(final, match[1]), 131072, deadline)[1]
+                init = fetch(urljoin(final, match[1]), 131072, deadline)[1]
         seq = next((l.split(":")[-1] for l in lines if l.startswith("#EXT-X-MEDIA-SEQUENCE:")), "")
         # Two recent complete segments, away from the live edge when possible.
         recent = segments[-3:-1] if len(segments) >= 3 else segments
         if len(set(recent)) != 2:
             raise ProbeError("no_live_segments")
         for segment in recent:
-            payload = get(urljoin(final, segment), MEDIA_LIMIT, deadline, sample=True)[1]
+            payload = fetch(urljoin(final, segment), MEDIA_LIMIT, deadline, sample=True)[1]
             yield init + payload, seq if seq.isdecimal() else ""
         return
     raise ProbeError("manifest_depth")
@@ -234,10 +240,10 @@ def decode_sample(data, deadline):
     return video["width"], video["height"], codec, audio
 
 
-def probe(url, min_height, deadline):
+def probe(url, min_height, deadline, *, fetch=None):
     result = None
     sequence = ""
-    for data, sequence in media_samples(url, deadline):
+    for data, sequence in media_samples(url, deadline, fetch=fetch, min_height=min_height):
         width, height, codec, audio = decode_sample(data, deadline)
         if height < min_height:
             raise ProbeError("below_resolution")

@@ -1,0 +1,10 @@
+[Unit]
+Description=Check approved XC replacements every 15 minutes
+
+[Timer]
+OnCalendar=*-*-* *:00/15:00
+Persistent=true
+Unit=iptv-xc-switch.service
+
+[Install]
+WantedBy=timers.target

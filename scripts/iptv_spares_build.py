@@ -24,6 +24,7 @@ from urllib.parse import parse_qsl
 sys.dont_write_bytecode = True
 from iptv_spares_media import ProbeError, get, probe, url_parts
 from iptv_spares_xc import read_catalog as read_xc_catalog, read_xc_providers
+from iptv_xc_refs import private_text
 from iptv_spares_events import LIVE_EVENTS, collect_events
 
 HOME = Path.home() / ".hermes"
@@ -120,12 +121,15 @@ EXISTING_IDS = {
     "北京体育休闲": ("BRTV体育休闲", "BRTV 体育休闲"),
 }
 SPORTS_GROUPS = {"英国体育", "北美体育", "加拿大体育", "美国体育补充"}
+XC_GROUPS = SPORTS_GROUPS | {"欧洲体育", "欧美新闻", "欧美4K"}
 FORMAL_FILES = {
     "china.m3u": ("China.m3u", {"央视卫视"}),
     "beijing.m3u": ("Beijing.m3u", {"北京"}),
     "japan.m3u": ("japan.m3u", {"日本地上波"}),
     "taiwan.m3u": ("taiwan.m3u", {"港澳台", "港澳台重点"}),
-    "sports.m3u": ("Sports.m3u", SPORTS_GROUPS),
+    "sports.m3u": ("Sports.m3u", SPORTS_GROUPS | {"欧洲体育"}),
+    "news.m3u": ("News.m3u", {"欧美新闻"}),
+    "international4k.m3u": ("International4K.m3u", {"欧美4K"}),
     "qingdao.m3u": (None, {"青岛"}),
 }
 PRIORITY = {"CCTV-1","CCTV-5","CCTV-5+","山东卫视","湖南卫视","北京卫视","北京体育休闲",
@@ -165,7 +169,7 @@ def normalize(value):
     return re.sub(r"[\s_\-（）()·]+", "", value)
 
 
-def entries(raw):
+def entries(raw, *, include_group=False):
     name, attrs = "", {}
     for line in raw.lstrip("\ufeff").splitlines():
         line = line.strip()
@@ -176,7 +180,8 @@ def entries(raw):
             attrs = dict(re.findall(r'([\w-]+)="([^"]*)"', parts[0]))
         elif name and line and not line.startswith("#"):
             if line.startswith(("http://", "https://")):
-                yield name, attrs.get("tvg-id", ""), line
+                row = (name, attrs.get("tvg-id", ""), line)
+                yield (*row, attrs.get("group-title", "")) if include_group else row
             name, attrs = "", {}
 
 
@@ -230,6 +235,23 @@ def source_allows(source, groups):
     return True
 
 
+def xc_formal_group(filename, name, tvgid, group):
+    country = re.search(r"\.(us|ca|uk|gb|de|fr|it|es|pt|nl|pl|ie|eu|se|no|dk|fi|be|ch|at)\d*$",
+                        tvgid, re.I)
+    if filename == "sports.m3u":
+        if group == "Sports - EU":
+            if country and country[1].casefold() in {"uk", "gb"}:
+                return "英国体育"
+            return "欧洲体育"
+        if group == "Sports - NA":
+            return "加拿大体育" if country and country[1].casefold() == "ca" else "北美体育"
+    if filename == "news.m3u" and (country or name in {"CNN", "BBC News", "Reuters"}):
+        return "欧美新闻"
+    if filename == "international4k.m3u" and (country or tvgid.startswith("USBA")):
+        return "欧美4K"
+    return ""
+
+
 def read_targets(cfg):
     aliases = collections.defaultdict(set)
     ids = collections.defaultdict(set)
@@ -266,6 +288,24 @@ def read_targets(cfg):
                 aliases[normalize(alias)].add(name)
                 if re.fullmatch(r"[\w-]+\.[a-z]{2}", alias, re.I):
                     ids[normalize(alias)].add(name)
+    for filename in ("sports.m3u", "news.m3u", "international4k.m3u"):
+        path = TVLIVE / filename
+        if not path.is_file():
+            continue
+        formal = list(entries(path.read_text(encoding="utf-8", errors="replace"), include_group=True))
+        read[str(path)] = [row[:3] for row in formal]
+        for name, tvgid, _, category in formal:
+            group = xc_formal_group(filename, name, tvgid, category)
+            if not group:
+                continue
+            matches = aliases[normalize(name)]
+            if len(matches) > 1:
+                continue
+            channel = next(iter(matches), name)
+            matches.add(channel)
+            groups[channel].add(group)
+            if tvgid:
+                ids[normalize(tvgid.split("@", 1)[0])].add(channel)
     for filename, group in (("china.m3u", "央视卫视"), ("qingdao.m3u", "青岛")):
         path = str(TVLIVE / filename)
         if path not in read and Path(path).is_file():
@@ -375,10 +415,19 @@ def catalog(targets, pool, now, deadline, providers):
                 for key,value in pool.get("volatile_candidates",{}).items()}
     accounts = {}
     xc_links = {}
+    xc_env = os.environ
+    credential_file = DATA / "iptv_xc_credentials.json"
+    if providers and credential_file.exists():
+        credentials = json.loads(private_text(credential_file))
+        if not isinstance(credentials, dict) or any(
+            not isinstance(value, str) for value in credentials.values()
+        ):
+            raise ValueError("xc_credential_schema")
+        xc_env = {**os.environ, **credentials}
     with concurrent.futures.ThreadPoolExecutor(max_workers=4) as executor:
         futures = [(None, executor.submit(source_report, src, url, deadline))
                    for src, url in SOURCES.items() if src in LOCAL_BACKUPS]
-        futures.extend((provider, executor.submit(read_xc_catalog, provider, os.environ, now, deadline))
+        futures.extend((provider, executor.submit(read_xc_catalog, provider, xc_env, now, deadline))
                        for provider in providers)
         futures.extend((None, executor.submit(source_report, src, url, deadline))
                        for src, url in SOURCES.items() if src not in LOCAL_BACKUPS)
@@ -400,7 +449,9 @@ def catalog(targets, pool, now, deadline, providers):
             for name, tvgid, href, xc in rows:
                 id_base = tvgid.split("@",1)[0]
                 by_id = ids.get(normalize(id_base), set()) if id_base else set()
-                eligible = {ch for ch in (by_id or aliases.get(normalize(name), set()))
+                by_name = aliases.get(normalize(name), set())
+                identities = by_id & by_name if provider and by_id and by_name else by_id or by_name
+                eligible = {ch for ch in identities
                             if source_allows(src, groups[ch])
                             and (not provider or groups[ch].intersection(provider["groups"]))}
                 # Domestic TBS Japan and the US cable network share the display name.
@@ -494,7 +545,7 @@ def wait_seconds(error, failures):
 
 
 def test_candidate(cand, budget_end, groups):
-    min_height = 720 if groups & SPORTS_GROUPS else 360
+    min_height = 2160 if "欧美4K" in groups else 720 if groups & (SPORTS_GROUPS | {"欧洲体育"}) else 360
     try:
         return probe(cand.href, min_height, min(budget_end,time.monotonic()+14)), None
     except ProbeError as exc:
@@ -620,7 +671,7 @@ def main(args):
     _, _, groups, explicit, online, _, primary = targets
     dropped_redundant = convert(pool, online, groups)
     migrated = migrate_ledger(pool, now)
-    providers = read_xc_providers(XC_PROVIDERS_FILE, {g for names in groups.values() for g in names})
+    providers = read_xc_providers(XC_PROVIDERS_FILE, XC_GROUPS)
     candidates, sources, volatile, accounts, xc_links = catalog(
         targets, pool, now, start+min(args.max_seconds/3,45), providers,
     )
