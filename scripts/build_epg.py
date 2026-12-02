@@ -3,6 +3,7 @@ import copy
 import gzip
 import io
 import json
+import re
 import sys
 import time
 import urllib.request
@@ -27,7 +28,7 @@ SOURCE_MODE = {
     'HK': 'epgpw_local',
     'TW': 'epgpw_local',
     'JP': 'keep_offset',  # japanterebi: +0000 是真 UTC（おはよう日本 20:00UTC=JST次日5:00）
-    'JPT': 'epgpw_local',  # epg.pw JP: +0000 是 JST 墙钟（おはよう日本 04:00 JST）
+    'JPT': 'epgpw_local',  # epg.pw JP: +0000 是北京时间墙钟（ニュース7 19:00 JST → 源 18:00），不是 JST 墙钟
     'GB': 'epgpw_local',
     'US': 'epgpw_local',
     'CA': 'epgpw_local',
@@ -39,7 +40,7 @@ SOURCE_TZ = {
     'HK': ZoneInfo('Asia/Hong_Kong'),
     'TW': ZoneInfo('Asia/Taipei'),
     'JP': ZoneInfo('Asia/Tokyo'),
-    'JPT': ZoneInfo('Asia/Tokyo'),
+    'JPT': ZoneInfo('Asia/Shanghai'),  # epg.pw JP 值 = JST-1 = 北京墙钟（2026-12-02 用ニュース7/報道ステーション双锚点实测）
     'GB': ZoneInfo('Etc/GMT+8'),  # epg.pw GB 时间戳 = 真实 UTC-8（ITV News at Ten 22:00英国→源13:00，差9h）
     'US': ZoneInfo('America/New_York'),
     'CA': ZoneInfo('America/Toronto'),
@@ -293,6 +294,10 @@ def parse_source(source_key: str, url: str, targets_by_epg_name: dict, root_out:
         raw = fetch_bytes(url)
     except Exception as exc:
         return {"channels": 0, "programmes": 0, "error": str(exc)}
+
+    # Some upstream feeds embed raw XML-invalid control chars (e.g. U+0002 in a
+    # epg.pw HK <desc> on 2026-12-02), which would crash the whole build. Strip them.
+    raw = re.sub(rb'[\x00-\x08\x0b\x0c\x0e-\x1f]', b'', raw)
 
     # Data-integrity gate: a source whose programmes are mostly blank-titled is
     # broken upstream (not just sparse) — abort it so we never publish garbage.
