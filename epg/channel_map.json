@@ -288,10 +288,6 @@
         "Japan-Backup.m3u"
       ]
     },
-    "Apple f1": {
-      "enabled": false,
-      "reason": "平台专属流(Apple TV)，无标准XMLTV"
-    },
     "BBC News": {
       "enabled": true,
       "source": "HK",
@@ -2317,26 +2313,10 @@
       "source": "JP",
       "epg_name": "映画･チャンネルNECO-HD"
     },
-    "NESN": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "NESN+ New England Sports Network Plus"
-    },
     "NESN 4K": {
       "enabled": true,
       "playlist_files": [
         "International4K.m3u"
-      ],
-      "source": "US",
-      "epg_name": "NESN+ New England Sports Network Plus"
-    },
-    "NESN+": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
       ],
       "source": "US",
       "epg_name": "NESN+ New England Sports Network Plus"
@@ -2482,13 +2462,6 @@
       "reason": "auto-added 2026-09-08, needs EPG config",
       "playlist_files": [
         "Japan-Backup.m3u"
-      ]
-    },
-    "NHK G · tsb直连": {
-      "enabled": false,
-      "reason": "auto-added 2026-12-04, needs EPG config",
-      "playlist_files": [
-        "nhk_tsb.m3u"
       ]
     },
     "NHK WORLD-JAPAN": {
@@ -2996,14 +2969,6 @@
       ],
       "source": "GB",
       "epg_name": "SkySp Tennis HD"
-    },
-    "Sky Sports+ UK": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "GB",
-      "epg_name": "SkySp+HD"
     },
     "Sky Stage": {
       "enabled": true,
@@ -4359,13 +4324,6 @@
       "source": "ERW",
       "epg_name": "云南都市",
       "notes": "e.erw.cc 当日节目单",
-      "reason": "ERW源(e.erw.cc)已失效404，待换源"
-    },
-    "五星体育": {
-      "enabled": false,
-      "source": "ERW",
-      "epg_name": "五星体育",
-      "notes": "e.erw.cc 当日节目单(无未来预告)",
       "reason": "ERW源(e.erw.cc)已失效404，待换源"
     },
     "亞洲旅遊台": {
