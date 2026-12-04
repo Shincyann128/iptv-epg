@@ -2384,26 +2384,10 @@
       "source_hint": "JP",
       "alias_of": "NHK BS4K"
     },
-    "NHK BS8K JP": {
-      "enabled": false,
-      "reason": "JP源无BS8K（只有BS4K系）",
-      "playlist_files": [
-        "International4K.m3u"
-      ],
-      "source_hint": "GB"
-    },
     "NHK BSP4K": {
       "enabled": true,
       "playlist_files": [
         "Japan-Backup.m3u"
-      ],
-      "source": "JP",
-      "epg_name": "NHK BS4K"
-    },
-    "NHK BSP4K JP": {
-      "enabled": true,
-      "playlist_files": [
-        "International4K.m3u"
       ],
       "source": "JP",
       "epg_name": "NHK BS4K"
@@ -2462,6 +2446,13 @@
       "reason": "auto-added 2026-09-08, needs EPG config",
       "playlist_files": [
         "Japan-Backup.m3u"
+      ]
+    },
+    "NHK G · tsb直连": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "nhk_tsb.m3u"
       ]
     },
     "NHK WORLD-JAPAN": {
@@ -4534,19 +4525,67 @@
       "epg_name": "BRTV体育休闲高清",
       "notes": "北京联通专属源"
     },
-    "北京卡酷少儿": {
+    "北京体育休闲 2": {
       "enabled": false,
-      "reason": "auto-added 2026-10-19, needs EPG config",
+      "reason": "auto-added 2026-12-05, needs EPG config",
       "playlist_files": [
-        "Beijing.m3u"
-      ],
-      "source_hint": "BJ"
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "北京体育休闲 3": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "北京体育休闲 4": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "北京卡酷少儿 2": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "北京卡酷少儿 3": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
     },
     "北京卫视": {
       "enabled": true,
       "source": "CN",
       "epg_name": "北京卫视",
       "notes": ""
+    },
+    "北京卫视 2": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "北京卫视 4": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "北京卫视 5": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
     },
     "北京卫视4K": {
       "enabled": false,
@@ -4584,17 +4623,80 @@
       "epg_name": "BRTV影视高清",
       "notes": "北京联通专属源"
     },
+    "北京影视 2": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "北京影视 3": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "北京影视 4": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
     "北京文艺": {
       "enabled": true,
       "source": "BJ",
       "epg_name": "BRTV文艺高清",
       "notes": "北京联通专属源"
     },
+    "北京文艺 2": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "北京文艺 3": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "北京文艺 4": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
     "北京新闻": {
       "enabled": true,
       "source": "BJ",
       "epg_name": "BRTV新闻高清",
       "notes": "北京联通专属源"
+    },
+    "北京新闻 2": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "北京新闻 3": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "北京新闻 4": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
     },
     "北京朝阳": {
       "enabled": false,
@@ -4609,17 +4711,80 @@
       "epg_name": "BRTV生活高清",
       "notes": "北京联通专属源"
     },
+    "北京生活 2": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "北京生活 3": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "北京生活 4": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
     "北京纪实科教": {
       "enabled": true,
       "source": "BJ",
       "epg_name": "BRTV纪实科教高清",
       "notes": "北京联通专属源"
     },
+    "北京纪实科教 2": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "北京纪实科教 4": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "北京纪实科教 5": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
     "北京财经": {
       "enabled": true,
       "source": "BJ",
       "epg_name": "BRTV财经高清",
       "notes": "北京联通专属源"
+    },
+    "北京财经 2": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "北京财经 3": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "北京财经 4": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
     },
     "半島國際新聞台": {
       "enabled": true,
@@ -4645,15 +4810,6 @@
       "source": "TW",
       "epg_name": "博斯無限台"
     },
-    "博斯網球": {
-      "enabled": true,
-      "playlist_files": [
-        "Taiwan-Backup.m3u",
-        "taiwan.m3u"
-      ],
-      "source": "TW",
-      "epg_name": "博斯網球台"
-    },
     "博斯網球台": {
       "enabled": true,
       "playlist_files": [
@@ -4661,15 +4817,6 @@
       ],
       "source": "TW",
       "epg_name": "博斯網球台"
-    },
-    "博斯運動I": {
-      "enabled": true,
-      "playlist_files": [
-        "Taiwan-Backup.m3u",
-        "taiwan.m3u"
-      ],
-      "source": "TW",
-      "epg_name": "博斯運動一台"
     },
     "博斯運動II": {
       "enabled": true,
@@ -4710,15 +4857,6 @@
       ],
       "source": "TW",
       "epg_name": "博斯高球2台"
-    },
-    "博斯高球I": {
-      "enabled": true,
-      "playlist_files": [
-        "Taiwan-Backup.m3u",
-        "taiwan.m3u"
-      ],
-      "source": "TW",
-      "epg_name": "博斯高球一台"
     },
     "博斯高球二台": {
       "enabled": true,
@@ -6619,6 +6757,41 @@
       ],
       "source": "TW",
       "epg_name": "電影原聲台CMusic"
+    },
+    "青岛影视 QTV-3": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "青岛教育 QTV-5": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "青岛新闻综合 QTV-1": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "青岛生活服务 QTV-2": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
+    "青岛都市 QTV-4": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-05, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
     },
     "青海卫视": {
       "enabled": false,
