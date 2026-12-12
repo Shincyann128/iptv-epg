@@ -21,15 +21,60 @@ flock -w 60 9
 exec >>"$LOG" 2>&1
 
 stage=$(mktemp -d "$DEST_DIR/.tvlive-sync.XXXXXX")
-trap 'rm -rf -- "$stage"' EXIT
+discard_stage() { rm -rf -- "$stage"; }
+trap discard_stage EXIT
 
-marker() {
-    local name=$1 sha=$2
-    if [[ ! -f "$DEST_DIR/$name.sha" ]] || [[ $(<"$DEST_DIR/$name.sha") != "$sha" ]]; then
-        printf '%s\n' "$sha" >"$stage/$name.sha"
-        chmod 664 "$stage/$name.sha"
-        mv -fT -- "$stage/$name.sha" "$DEST_DIR/$name.sha"
+rollback_publish() {
+    local status=$? restore_failed=0 item previous target
+    trap - EXIT
+    trap '' HUP INT TERM
+    for item in "${publish_files[@]}"; do
+        previous="$stage/previous/$item"
+        target="$DEST_DIR/$item"
+        if [[ -f "$previous" ]]; then
+            if [[ ! "$previous" -ef "$target" ]]; then
+                mv -fT -- "$previous" "$target" || restore_failed=1
+            fi
+        else
+            rm -f -- "$target" || restore_failed=1
+        fi
+    done
+    if (( restore_failed )); then
+        echo "ERROR: $publish_group rollback incomplete; preserved $stage"
+        exit 1
     fi
+    echo "$publish_group: rolled back"
+    discard_stage
+    exit "$status"
+}
+
+publish_batch() {
+    publish_group=$1
+    shift
+    if (( $# == 0 )); then return 0; fi
+    publish_files=("$@")
+    local item target
+    mkdir -- "$stage/previous"
+    # Capture every previous inode before replacing the first file.
+    for item in "${publish_files[@]}"; do
+        target="$DEST_DIR/$item"
+        [[ -f "$stage/$item" && ! -L "$stage/$item" ]] || exit 1
+        [[ ! -L "$target" && ( ! -e "$target" || -f "$target" ) ]] || {
+            echo "ERROR: expected ordinary $publish_group files"
+            exit 1
+        }
+        if [[ -f "$target" ]]; then ln -- "$target" "$stage/previous/$item"; fi
+    done
+    trap rollback_publish EXIT
+    trap 'exit 129' HUP
+    trap 'exit 130' INT
+    trap 'exit 143' TERM
+    for item in "${publish_files[@]}"; do
+        mv -fT -- "$stage/$item" "$DEST_DIR/$item"
+    done
+    trap discard_stage EXIT
+    trap - HUP INT TERM
+    rm -rf -- "$stage/previous"
 }
 
 same_blob() {
@@ -94,12 +139,17 @@ sync_playlists() {
         updates+=("$name")
     done <<<"$listing"
 
-    for name in "${updates[@]}"; do
-        mv -fT -- "$stage/$name" "$DEST_DIR/$name"
-        echo "OK: $name ($(wc -c <"$DEST_DIR/$name") bytes)"
-    done
+    markers=()
     for name in "${names[@]}"; do
-        marker "$name" "${blobs[$name]}"
+        if [[ ! -f "$DEST_DIR/$name.sha" ]] || [[ $(<"$DEST_DIR/$name.sha") != "${blobs[$name]}" ]]; then
+            printf '%s\n' "${blobs[$name]}" >"$stage/$name.sha"
+            chmod 664 "$stage/$name.sha"
+            markers+=("$name.sha")
+        fi
+    done
+    publish_batch M3U "${updates[@]}" "${markers[@]}"
+    for name in "${updates[@]}"; do
+        echo "OK: $name ($(wc -c <"$DEST_DIR/$name") bytes)"
     done
     echo "M3U: ${#updates[@]} updated, $skipped unchanged"
 }
@@ -178,37 +228,7 @@ if written != size or tags != {"tv", "channel", "programme"}:
 PYGUIDE
     same_blob "$stage/epg.xml" "${epg_blobs[epg.xml]}" || { echo "ERROR: EPG plain blob mismatch"; exit 1; }
     chmod 664 "$stage/epg.xml"
-    # Keep original inodes in our same-filesystem staging directory until every rename succeeds.
-    for name in "${epg_changes[@]}"; do
-        if [[ -f "$DEST_DIR/$name" ]]; then ln -- "$DEST_DIR/$name" "$stage/previous.$name"; fi
-    done
-    epg_cleanup() {
-        local rc=$? failed=0 name
-        trap - EXIT
-        trap '' HUP INT TERM
-        if (( epg_committing )); then
-            for name in "${epg_changes[@]}"; do
-                if [[ -f "$stage/previous.$name" ]]; then
-                    if [[ ! "$stage/previous.$name" -ef "$DEST_DIR/$name" ]]; then
-                        mv -fT -- "$stage/previous.$name" "$DEST_DIR/$name" || failed=1
-                    fi
-                else
-                    rm -f -- "$DEST_DIR/$name" || failed=1
-                fi
-            done
-        fi
-        if (( failed )); then echo "ERROR: EPG rollback incomplete; preserved $stage"; exit 1; fi
-        rm -rf -- "$stage"
-        exit "$rc"
-    }
-    epg_committing=0
-    trap epg_cleanup EXIT
-    trap 'exit 129' HUP
-    trap 'exit 130' INT
-    trap 'exit 143' TERM
-    epg_committing=1
-    for name in "${epg_changes[@]}"; do mv -fT -- "$stage/$name" "$DEST_DIR/$name"; done
-    epg_committing=0
+    publish_batch EPG "${epg_changes[@]}"
     echo "EPG: updated $epg_revision"
 else
     echo "EPG: unchanged $epg_revision"
