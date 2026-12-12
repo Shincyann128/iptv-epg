@@ -27,6 +27,10 @@ SYNC = "/home/ubuntu/iptv-epg/scripts/sync_tvlive.sh"
 STATE = Path.home() / ".hermes/data/sky_token_state.json"
 BACKUP_DIR = Path.home() / ".hermes/profiles/code/backups/iptv/sky-refresh"
 ALLOWED_HOSTS = {"cdnlivetv.tv", "stream.bottledesk.net"}
+PRIMARY_OUTAGES = {"http_404", "http_410", "invalid_media", "no_live_segments",
+                   "no_decoded_video", "no_decoded_audio", "no_media"}
+MIN_CONFIRM_GAP = 10 * 60
+MAX_CONFIRM_GAP = 2 * 60 * 60
 CHANNELS = {
     "TNT Sports 1": "TNT Sports 1 UK",
     "TNT Sports 2": "TNT Sports 2 UK",
@@ -107,6 +111,20 @@ def write_state(state):
             Path(tmp.name).unlink(missing_ok=True)
 
 
+def load_state():
+    try:
+        state = json.loads(STATE.read_text(encoding="utf-8"))
+    except (OSError, ValueError):
+        return {}
+    return state if isinstance(state, dict) else {}
+
+
+def has_recent_outage(record, digest, observed):
+    return (isinstance(record, dict) and record.get("digest") == digest
+            and type(record.get("at")) in (int, float)
+            and 0 <= observed - record["at"] <= MAX_CONFIRM_GAP)
+
+
 def refresh(args):
     base = gh([FILE_API + "?ref=main"])
     data = base64.b64decode(base["content"])
@@ -114,23 +132,63 @@ def refresh(args):
         raise ValueError("GitHub base playlist did not match its object ID")
     lines = data.decode("utf-8").splitlines(keepends=True)
     rows = url_rows(lines)
-    upstream = candidates()
+    previous_state = load_state()
+    old_observations = previous_state.get("outages", {})
+    if not isinstance(old_observations, dict):
+        old_observations = {}
     selected = args.channel or CHANNELS.values()
+    previous_rejections = previous_state.get("rejected", {})
+    if not args.channel and isinstance(previous_rejections, dict):
+        selected = sorted(selected, key=lambda name: previous_rejections.get(name) != "verification_budget")
     changes, rejected = {}, {}
-    already_selected = []
+    primary, outages = {}, {}
+    upstream = None
+    upstream_error = False
     deadline = time.monotonic() + 75
     for name in selected:
         target_rows = rows.get(name, ())
         if len(target_rows) != 1:
-            rejected[name] = "target_missing" if not target_rows else "target_ambiguous"
+            rejected[name] = "target_ambiguous" if target_rows else "target_missing"
             continue
-        if name not in upstream:
-            rejected[name] = "candidate_missing"
+        if time.monotonic() >= deadline:
+            rejected[name] = "verification_budget"
+            if name in old_observations:
+                outages[name] = old_observations[name]
             continue
-        i, previous = rows[name][0]
-        candidate = upstream[name]
+        i, previous = target_rows[0]
+        try:
+            current = probe(previous, 0, min(deadline, time.monotonic() + 12))
+        except (ProbeError, OSError, subprocess.SubprocessError, ValueError) as exc:
+            code = exc.code if isinstance(exc, ProbeError) else type(exc).__name__
+            primary[name] = {"status": code}
+        else:
+            primary[name] = {"status": "playable", "res": current.res, "audio": current.audio}
+            continue
+        if code not in PRIMARY_OUTAGES:
+            rejected[name] = "primary_inconclusive"
+            continue
+        digest = blob(previous.encode("utf-8"))
+        observed = time.time()
+        prior = old_observations.get(name)
+        if has_recent_outage(prior, digest, observed):
+            outages[name] = prior
+        else:
+            outages[name] = {"digest": digest, "at": observed}
+        if observed - outages[name]["at"] < MIN_CONFIRM_GAP:
+            rejected[name] = "primary_confirmation_pending"
+            continue
+        if upstream is None:
+            try:
+                upstream = candidates()
+            except (OSError, ValueError):
+                upstream = {}
+                upstream_error = True
+        candidate = upstream.get(name)
+        if candidate is None:
+            rejected[name] = "candidate_source_unavailable" if upstream_error else "candidate_missing"
+            continue
         if candidate == previous:
-            already_selected.append(name)
+            rejected[name] = "candidate_same_as_failed_primary"
             continue
         if time.monotonic() >= deadline:
             rejected[name] = "verification_budget"
@@ -138,22 +196,24 @@ def refresh(args):
         try:
             result = probe(candidate, 576, min(deadline, time.monotonic() + 12))
         except (ProbeError, OSError, subprocess.SubprocessError, ValueError) as exc:
-            rejected[name] = str(exc) if isinstance(exc, ProbeError) else type(exc).__name__
+            rejected[name] = exc.code if isinstance(exc, ProbeError) else type(exc).__name__
             continue
         preserved_ending = lines[i][len(lines[i].rstrip("\r\n")):]
         lines[i] = candidate + preserved_ending
         changes[name] = asdict(result)
+        outages.pop(name)
 
-    status = "changed" if changes else "unchanged"
+    playable = any(value["status"] == "playable" for value in primary.values())
     if rejected:
-        status = "partial" if changes or already_selected else "failed"
-
+        status = "partial" if changes or playable else "failed"
+    else:
+        status = "changed" if changes else "unchanged"
     state = {
         "last_run": datetime.now(BJ).isoformat(),
         "base_blob": base["sha"], "changed": sorted(changes), "rejected": rejected,
+        "primary": primary, "outages": outages,
         "media": {name: {k: v for k, v in proof.items() if k != "sequence"}
                   for name, proof in changes.items()},
-        "already_selected": sorted(already_selected),
         "status": status,
         "ok": status != "failed",
     }
