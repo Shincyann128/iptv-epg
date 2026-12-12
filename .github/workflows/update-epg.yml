@@ -1,15 +1,22 @@
 name: update-epg
+run-name: ${{ inputs.oracle_request_id != '' && format('update-epg (Oracle {0})', inputs.oracle_request_id) || 'update-epg' }}
 
 on:
   schedule:
     - cron: '0 3 * * *'  # 北京时间每天 11:00（等 epg.pw 等上游更新完当天节目再 build）
   workflow_dispatch:
+    inputs:
+      oracle_request_id:
+        description: Oracle notification request ID
+        type: string
+        required: false
+        default: ''
   repository_dispatch:
     types: [myself-updated]
 
 concurrency:
   group: update-epg
-  cancel-in-progress: true
+  cancel-in-progress: false
 
 jobs:
   build:

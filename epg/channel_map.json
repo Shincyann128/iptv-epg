@@ -307,120 +307,137 @@
       "notes": ""
     },
     "BRTV体育休闲高清": {
-      "enabled": false,
-      "reason": "auto-added 2026-10-19, needs EPG config",
+      "enabled": true,
+      "source": "BJ",
+      "epg_name": "BRTV体育休闲高清",
       "playlist_files": [
         "Beijing-Full.m3u"
       ]
     },
     "BRTV北京卫视": {
-      "enabled": false,
-      "reason": "auto-added 2026-10-19, needs EPG config",
+      "enabled": true,
+      "source": "BJ",
+      "epg_name": "BRTV北京卫视",
       "playlist_files": [
         "Beijing-Full.m3u"
       ]
     },
     "BRTV北京卫视高清": {
-      "enabled": false,
-      "reason": "auto-added 2026-10-19, needs EPG config",
+      "enabled": true,
+      "source": "BJ",
+      "epg_name": "BRTV北京卫视高清",
       "playlist_files": [
         "Beijing-Full.m3u"
       ]
     },
     "BRTV卡酷少儿": {
-      "enabled": false,
-      "reason": "auto-added 2026-10-19, needs EPG config",
+      "enabled": true,
+      "source": "BJ",
+      "epg_name": "BRTV卡酷少儿",
       "playlist_files": [
         "Beijing-Full.m3u"
       ]
     },
     "BRTV卡酷少儿高清": {
-      "enabled": false,
-      "reason": "auto-added 2026-10-19, needs EPG config",
+      "enabled": true,
+      "source": "BJ",
+      "epg_name": "BRTV卡酷少儿高清",
       "playlist_files": [
         "Beijing-Full.m3u"
       ]
     },
     "BRTV影视": {
-      "enabled": false,
-      "reason": "auto-added 2026-10-19, needs EPG config",
+      "enabled": true,
+      "source": "BJ",
+      "epg_name": "BRTV影视",
       "playlist_files": [
         "Beijing-Full.m3u"
       ]
     },
     "BRTV影视高清": {
-      "enabled": false,
-      "reason": "auto-added 2026-10-19, needs EPG config",
+      "enabled": true,
+      "source": "BJ",
+      "epg_name": "BRTV影视高清",
       "playlist_files": [
         "Beijing-Full.m3u"
       ]
     },
     "BRTV文艺": {
-      "enabled": false,
-      "reason": "auto-added 2026-10-19, needs EPG config",
+      "enabled": true,
+      "source": "BJ",
+      "epg_name": "BRTV文艺",
       "playlist_files": [
         "Beijing-Full.m3u"
       ]
     },
     "BRTV文艺高清": {
-      "enabled": false,
-      "reason": "auto-added 2026-10-19, needs EPG config",
+      "enabled": true,
+      "source": "BJ",
+      "epg_name": "BRTV文艺高清",
       "playlist_files": [
         "Beijing-Full.m3u"
       ]
     },
     "BRTV新闻": {
-      "enabled": false,
-      "reason": "auto-added 2026-10-19, needs EPG config",
+      "enabled": true,
+      "source": "BJ",
+      "epg_name": "BRTV新闻",
       "playlist_files": [
         "Beijing-Full.m3u"
       ]
     },
     "BRTV新闻高清": {
-      "enabled": false,
-      "reason": "auto-added 2026-10-19, needs EPG config",
+      "enabled": true,
+      "source": "BJ",
+      "epg_name": "BRTV新闻高清",
       "playlist_files": [
         "Beijing-Full.m3u"
       ]
     },
     "BRTV生活": {
-      "enabled": false,
-      "reason": "auto-added 2026-10-19, needs EPG config",
+      "enabled": true,
+      "source": "BJ",
+      "epg_name": "BRTV生活",
       "playlist_files": [
         "Beijing-Full.m3u"
       ]
     },
     "BRTV生活高清": {
-      "enabled": false,
-      "reason": "auto-added 2026-10-19, needs EPG config",
+      "enabled": true,
+      "source": "BJ",
+      "epg_name": "BRTV生活高清",
       "playlist_files": [
         "Beijing-Full.m3u"
       ]
     },
     "BRTV纪实科教": {
-      "enabled": false,
-      "reason": "auto-added 2026-10-19, needs EPG config",
+      "enabled": true,
+      "source": "BJ",
+      "epg_name": "BRTV纪实科教",
       "playlist_files": [
         "Beijing-Full.m3u"
       ]
     },
     "BRTV纪实科教高清": {
-      "enabled": false,
-      "reason": "auto-added 2026-10-19, needs EPG config",
+      "enabled": true,
+      "source": "BJ",
+      "epg_name": "BRTV纪实科教高清",
       "playlist_files": [
         "Beijing-Full.m3u"
       ]
     },
     "BRTV财经": {
-      "enabled": false,
-      "reason": "auto-added 2026-10-19, needs EPG config",
+      "enabled": true,
+      "source": "BJ",
+      "epg_name": "BRTV财经",
       "playlist_files": [
         "Beijing-Full.m3u"
       ]
     },
     "BRTV财经高清": {
-      "enabled": false,
-      "reason": "auto-added 2026-10-19, needs EPG config",
+      "enabled": true,
+      "source": "BJ",
+      "epg_name": "BRTV财经高清",
       "playlist_files": [
         "Beijing-Full.m3u"
       ]
@@ -4540,15 +4557,17 @@
       ]
     },
     "北京卡酷少儿 2": {
-      "enabled": false,
-      "reason": "auto-added 2026-12-05, needs EPG config",
+      "enabled": true,
+      "source": "BJ",
+      "epg_name": "BRTV卡酷少儿高清",
       "playlist_files": [
         "Beijing-Qingdao.m3u"
       ]
     },
     "北京卡酷少儿 3": {
-      "enabled": false,
-      "reason": "auto-added 2026-12-05, needs EPG config",
+      "enabled": true,
+      "source": "BJ",
+      "epg_name": "BRTV卡酷少儿高清",
       "playlist_files": [
         "Beijing-Qingdao.m3u"
       ]
@@ -4596,8 +4615,9 @@
       "notes": "4K台用普通北京卫视节目单"
     },
     "北京卫视4K超高清 SDR": {
-      "enabled": false,
-      "reason": "auto-added 2026-10-19, needs EPG config",
+      "enabled": true,
+      "source": "BJ",
+      "epg_name": "北京卫视4K超高清 SDR",
       "playlist_files": [
         "Beijing-Full.m3u"
       ]
