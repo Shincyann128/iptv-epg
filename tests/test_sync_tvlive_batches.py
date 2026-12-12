@@ -21,6 +21,15 @@ def blob(data):
 GH = """#!/usr/bin/env python3
 import base64, json, os, pathlib, sys
 root = pathlib.Path(os.environ["TEST_MEDIA_DIR"])
+if os.environ.get("IMPORTED_HERMES_FIXTURE"):
+    raise SystemExit("unexpected shared environment")
+token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN")
+if token == "expired-hermes-fixture":
+    raise SystemExit("HTTP 401")
+if token == "forbidden-fixture":
+    raise SystemExit("HTTP 403")
+if os.environ.get("REQUIRE_FIXTURE_TOKEN") and token != "valid-fixture":
+    raise SystemExit("caller identity lost")
 source = json.loads((root / "listing.json").read_text())
 url = sys.argv[2]
 if "/ref/" in url:
@@ -80,7 +89,7 @@ class PublishBatches(unittest.TestCase):
             f.chmod(0o700)
         self.script = self.root / "sync.sh"
         self.script.write_text(
-            PUBLISHER.read_text().replace("/home/ubuntu/.hermes/.env", str(self.root / "none"))
+            PUBLISHER.read_text().replace("/home/ubuntu/.hermes/.env", str(self.root / "hermes.env"))
             .replace("/srv/tvlive", str(self.dest))
             .replace("/home/ubuntu/iptv-epg/tvlive_sync.log", str(self.root / "log"))
         )
@@ -99,9 +108,12 @@ class PublishBatches(unittest.TestCase):
         (self.root / "listing.json").write_text(json.dumps(listing))
         return files
 
-    def run_publisher(self, fail=None, signal_name=None, *, epg_only=False):
+    def run_publisher(self, fail=None, signal_name=None, *, epg_only=False, credentials=None):
         env = dict(os.environ, TEST_MEDIA_DIR=str(self.root),
                    PATH=str(self.bin) + ":" + os.environ["PATH"])
+        for key in ("GITHUB_TOKEN", "GH_TOKEN"):
+            env.pop(key, None)
+        env.update(credentials or {})
         if fail:
             env["TEST_FAIL_ON"] = fail
         if signal_name:
@@ -112,6 +124,27 @@ class PublishBatches(unittest.TestCase):
     def snapshot(self):
         return {p.name: (p.read_bytes(), p.stat().st_ino, p.stat().st_mode, p.stat().st_mtime_ns)
                 for p in self.dest.iterdir()}
+
+    def test_publisher_does_not_import_hermes_token(self):
+        (self.root / "hermes.env").write_text("GITHUB_TOKEN=expired-hermes-fixture\nIMPORTED_HERMES_FIXTURE=1\n")
+        self.assertEqual(self.run_publisher().returncode, 0)
+
+    def test_rejected_inherited_token_uses_publisher_login(self):
+        for key in ("GH_TOKEN", "GITHUB_TOKEN"):
+            for epg_only in (False, True):
+                with self.subTest(key=key, epg_only=epg_only):
+                    result = self.run_publisher(epg_only=epg_only, credentials={key: "expired-hermes-fixture"})
+                    self.assertEqual(result.returncode, 0)
+
+    def test_valid_caller_token_is_preserved(self):
+        result = self.run_publisher(credentials={"GH_TOKEN": "valid-fixture", "REQUIRE_FIXTURE_TOKEN": "1"})
+        self.assertEqual(result.returncode, 0)
+
+    def test_forbidden_token_does_not_switch_identity(self):
+        before = self.snapshot()
+        result = self.run_publisher(credentials={"GH_TOKEN": "forbidden-fixture"})
+        self.assertNotEqual(result.returncode, 0)
+        self.assertEqual(self.snapshot(), before)
 
     def test_fail_second_playlist_restores_entire_previous_batch_then_retries(self):
         before = self.snapshot()
