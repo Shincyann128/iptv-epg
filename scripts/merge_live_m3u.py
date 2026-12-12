@@ -775,32 +775,28 @@ def load_module(filename: str, module_name: str):
 
 def parse_m3u(text: str, source: str) -> list[dict]:
     entries = []
-    lines = [line.strip() for line in text.splitlines()]
-    i = 0
-    while i < len(lines):
-        line = lines[i]
-        if not line.startswith("#EXTINF"):
-            i += 1
+    metadata = None
+    for raw in text.splitlines():
+        line = raw.strip()
+        if line.startswith("#EXTINF"):
+            metadata = line
             continue
-        j = i + 1
-        while j < len(lines) and (not lines[j] or lines[j].startswith("#")):
-            j += 1
-        if j >= len(lines):
-            break
-        name = line.split(",", 1)[1].strip() if "," in line else source
-        attrs = line.split(",", 1)[0].replace("#EXTINF:-1", "").strip()
-        group_match = re.search(r'group-title="([^"]+)"', line)
+        if metadata is None or not line or line.startswith("#"):
+            continue
+        name = metadata.split(",", 1)[1].strip() if "," in metadata else source
+        attrs = metadata.split(",", 1)[0].replace("#EXTINF:-1", "").strip()
+        group_match = re.search(r'group-title="([^"]+)"', metadata)
         group = group_match.group(1).strip() if group_match else "其他"
         entries.append(
             {
                 "source": source,
                 "group": group,
                 "name": name,
-                "url": lines[j],
+                "url": line,
                 "attrs": attrs,
             }
         )
-        i = j + 1
+        metadata = None
     return entries
 
 
@@ -1160,31 +1156,49 @@ def fetch_kanqiu_entries() -> list[dict]:
 
 def fetch_liveevent_entries() -> list[dict]:
     """Fetch M3U from local live-event Docker container, resolve CDN URLs."""
+    import urllib.error
     import urllib.request
+    from http.client import HTTPException
 
     url = "http://127.0.0.1:28989/list.m3u"
     try:
         with urllib.request.urlopen(url, timeout=15) as resp:
-            text = resp.read().decode("utf-8")
-    except Exception as exc:
-        raise RuntimeError(f"live-event Docker 不可用: {exc}")
+            text = resp.read().decode("utf-8-sig")
+    except urllib.error.HTTPError as exc:
+        with exc:
+            try:
+                body = exc.read(512)
+            except (OSError, HTTPException):
+                body = b""
+        # reqwest reports upstream statuses in this format. Never log its URL or body.
+        status = re.search(rb"(?i)HTTP status (?:client|server) error \(([45][0-9]{2})(?: |\))", body)
+        detail = f" upstream_http={status[1].decode('ascii')}" if status else ""
+        raise RuntimeError(f"playlist_http={exc.code}{detail}") from None
+    except UnicodeDecodeError:
+        raise RuntimeError("playlist_invalid_encoding") from None
+    except (OSError, HTTPException):
+        raise RuntimeError("playlist_transport_error") from None
 
-    # Resolve each proxy URL to the actual CDN stream URL
-    # 用 GET + Range 解析 302（HEAD 对同一路径时好时坏：有时 404 有时 302）
-    # 解析不出来 / 解析回 127.0.0.1 / 落到占位片 → 整条丢弃，
-    # 绝不能把 http://127.0.0.1:28989/... 发到手机上（必然打不开）。
-    PLACEHOLDER_HOSTS = ("cdn.jsdelivr.net", "raw.githubusercontent.com")
     lines = text.splitlines()
+    if not lines or lines[0].split(maxsplit=1)[:1] != ["#EXTM3U"]:
+        raise RuntimeError("playlist_invalid_header")
+
+    # A failed or informational record cannot supply the title for the next URL.
+    PLACEHOLDER_HOSTS = ("cdn.jsdelivr.net", "raw.githubusercontent.com")
     resolved = []
-    skip_next = False
+    pending = None
     dropped = 0
-    for i, line in enumerate(lines):
-        if skip_next:
-            skip_next = False
+    incomplete = 0
+    for line in lines[1:]:
+        line = line.strip()
+        if line.startswith("#EXTINF:"):
+            if pending is not None:
+                incomplete += 1
+            pending = None if "注意事项" in line else line
             continue
-        if line.startswith("#EXTINF") and "注意事项" in line:
-            skip_next = True
+        if pending is None or not line or line.startswith("#"):
             continue
+        title, pending = pending, None
         if line.startswith("http://127.0.0.1:28989/"):
             cdn_url = ""
             try:
@@ -1207,15 +1221,17 @@ def fetch_liveevent_entries() -> list[dict]:
                 or any(h in cdn_url for h in PLACEHOLDER_HOSTS)
             )
             if bad:
-                if resolved and resolved[-1].startswith("#EXTINF"):
-                    resolved.pop()
                 dropped += 1
                 continue
             line = cdn_url
-        resolved.append(line)
+        resolved.extend((title, line))
 
-    if dropped:
-        print(f"  live-event: dropped_unresolved={dropped}", file=sys.stderr)
+    incomplete += int(pending is not None)
+    if dropped or incomplete:
+        detail = f"dropped_unresolved={dropped} incomplete_records={incomplete}"
+        if not resolved:
+            raise RuntimeError(f"playlist_no_usable_entries {detail}")
+        print(f"  live-event: {detail}", file=sys.stderr)
 
     return parse_m3u("\n".join(resolved), source="live-event")
 
