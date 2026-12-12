@@ -18,13 +18,12 @@ import ssl
 
 API_BASE = "https://aapi20.xbncs.com"
 PAGE_SIZE = 30
+MAX_PAGES = 12
 CHANNEL_PARAMS = "channelId=3&platform=1"
 HEADERS = {"User-Agent": "Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36"}
 OUTPUT = "看球通.m3u"
 
 ctx = ssl.create_default_context()
-ctx.check_hostname = False
-ctx.verify_mode = ssl.CERT_NONE
 
 # 广播分类映射
 CATEGORY_MAP = {1: "足球", 2: "篮球", 3: "其他", 4: "回放", 5: "原声", 6: "电竞"}
@@ -41,8 +40,7 @@ def fetch_all_rooms() -> list:
     """Fetch all live rooms — unfiltered roomType (same as website '全部' tab)."""
     all_rooms = []
     seen = set()
-    page = 1
-    while True:
+    for page in range(1, MAX_PAGES + 1):
         try:
             data = api_get(
                 f"/api/room/page?roomType=&navId=&roomId=&word=&page={page}"
@@ -53,17 +51,23 @@ def fetch_all_rooms() -> list:
             break
         if data.get("code") != 200 or not data.get("data"):
             break
-        rooms = data["data"].get("list", [])
+        rooms = data["data"].get("list") or []
+        previous_count = len(all_rooms)
         for r in rooms:
             rid = r.get("roomId")
             if rid and rid not in seen:
                 seen.add(rid)
                 all_rooms.append(r)
-        total = data["data"].get("total", 0)
+        reported_total = data["data"].get("total")
+        try:
+            total = int(reported_total)
+        except (TypeError, ValueError):
+            total = 0
         print(f"  page={page}: {len(rooms)} rooms (total={total}, unique={len(all_rooms)})", file=sys.stderr)
-        if len(rooms) < PAGE_SIZE or len(rooms) >= total:
+        if len(all_rooms) == previous_count or len(rooms) < PAGE_SIZE or (total > 0 and len(all_rooms) >= total):
             break
-        page += 1
+    else:
+        print(f"  WARN: room page limit ({MAX_PAGES}) reached", file=sys.stderr)
 
     # 热门推荐（通常与 page 接口重合，兜底）
     try:

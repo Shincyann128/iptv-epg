@@ -17,6 +17,7 @@ from datetime import datetime, timedelta, timezone
 from difflib import SequenceMatcher
 from pathlib import Path
 from tempfile import NamedTemporaryFile
+from urllib.parse import urlsplit
 
 BJ_TZ = timezone(timedelta(hours=8))
 
@@ -680,32 +681,31 @@ def render_sports_group_title(entry: dict) -> str:
 # ══════════════════════════════════════════════════
 
 def process_sports_entries(raw_entries: list[dict]) -> list[dict]:
-    """Parse, group by source, sort, and assign display names.
-
-    Steps:
-    1. URL dedup
-    2. Source-specific parsing
-    3. Assign display_name & group-title (source-based)
-    4. Group by source, sort within each group
-    5. Sort groups by SOURCE_ORDER
-    """
-    # 1. URL dedup
+    """Parse live entries, retain the first eligible entry per URL, and sort by source."""
+    filtered_names = ("回放", "官方活动", "一起来聊球")
+    allowed_schemes = {"http", "https", "rtmp", "rtmps", "rtsp", "rtsps"}
     seen_urls: set[str] = set()
-    deduped: list[dict] = []
-    for e in raw_entries:
-        url = e.get("url", "").strip()
-        if url and url not in seen_urls:
-            seen_urls.add(url)
-            deduped.append(dict(e))
-
-    # 2. Parse
     parsed: list[dict] = []
-    for e in deduped:
+    for e in raw_entries:
         source = e.get("source", "")
         parser = SOURCE_PARSERS.get(source)
-        if not parser:
-            continue
         name = e.get("name", "")
+        if not parser or not isinstance(name, str) or not name.strip() or any(kw in name for kw in filtered_names):
+            continue
+
+        url = e.get("url")
+        if not isinstance(url, str):
+            continue
+        url = url.strip()
+        if not url or url in seen_urls or any(c.isspace() or ord(c) < 32 for c in url):
+            continue
+        try:
+            location = urlsplit(url)
+            if location.scheme not in allowed_schemes or not location.hostname:
+                continue
+        except ValueError:
+            continue
+
         m = re.match(r'^\[[^\]]+\]\s*(.*)$', name)
         raw = m.group(1) if m else name
         if isinstance(e.get("parsed"), dict):
@@ -714,15 +714,14 @@ def process_sports_entries(raw_entries: list[dict]) -> list[dict]:
         else:
             parsed_result = parser(raw, e.get("group", "综合"))
         if parsed_result:
-            entry = {**e, **parsed_result}
+            entry = {**e, **parsed_result, "url": url}
             entry.pop("parsed", None)
             entry["source_short"] = SOURCE_SHORT.get(source, source)
             entry["raw_name"] = name
+            if entry.get("sport") == "回放":
+                continue
+            seen_urls.add(url)
             parsed.append(entry)
-
-    # Filter out replays, official event rooms, talk shows
-    _FILTER_NAMES = ("回放", "官方活动", "一起来聊球")
-    parsed = [e for e in parsed if not any(kw in e.get("raw_name", "") for kw in _FILTER_NAMES)]
 
     # 3. Assign display_name
     for e in parsed:
@@ -1349,8 +1348,6 @@ def write_atomic(path: Path, content: str):
 
 
 def main() -> int:
-    all_entries = []
-
     # Sports only. Static 自用/动态地方台 channels are served by tvlive/cameralive and must not enter this merge.
     sports_entries = []
     for label, fn in (
@@ -1367,18 +1364,21 @@ def main() -> int:
         except Exception as exc:
             print(f"WARN {label}: {exc}", file=sys.stderr)
 
-    if not sports_entries:
-        raise RuntimeError("所有源都没有抓到可用流")
-
     merged = merge_all_entries(sports_entries)
+    if not merged:
+        # None of the current sources can independently certify an empty schedule.
+        print(f"ERROR: no eligible sports streams (collected={len(sports_entries)}); keeping previous playlist",
+              file=sys.stderr)
+        return 1
+
     content = render_m3u(merged)
     write_atomic(OUTPUT_FILE, content)
 
     print(
         f"Wrote {len(merged)} sports streams to {OUTPUT_FILE}"
     )
-    return len(merged)
+    return 0
 
 
 if __name__ == "__main__":
-    main()
+    sys.exit(main())

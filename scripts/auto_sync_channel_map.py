@@ -11,7 +11,6 @@ from __future__ import annotations
 import json
 import os
 import subprocess
-import sys
 from datetime import datetime
 from pathlib import Path
 from zoneinfo import ZoneInfo
@@ -19,7 +18,6 @@ from zoneinfo import ZoneInfo
 IPTV_REPO = Path(os.environ.get("IPTV_REPO", "/home/ubuntu/iptv"))
 EPG_REPO = Path(os.environ.get("EPG_REPO", "/home/ubuntu/iptv-epg"))
 MAP_PATH = EPG_REPO / "epg" / "channel_map.json"
-CHECK_SCRIPT = EPG_REPO / "scripts" / "check_playlist_sync.py"
 
 EXCLUDE_FILES = {
     "myself.m3u",
@@ -57,13 +55,23 @@ def extract_playlist_channels(path: Path) -> list[str]:
 
 
 def collect_playlist_channels() -> dict[str, set[str]]:
+    tracked = run(["git", "ls-tree", "--name-only", "-z", "HEAD"], IPTV_REPO).stdout.split("\0")
+    expected = {name for name in tracked if Path(name).suffix.lower() == ".m3u"
+                and name not in EXCLUDE_FILES}
+    if not expected:
+        raise RuntimeError("no committed playlist files to synchronize")
+    # Use the checked-out Git revision as an independent guard against partial
+    # inputs, including truncation that leaves a valid-looking EXTINF row.
+    run(["git", "diff", "--quiet", "HEAD", "--", *sorted(expected)], IPTV_REPO)
     by_file: dict[str, set[str]] = {}
-    for f in sorted(IPTV_REPO.iterdir()):
-        if f.suffix.lower() != ".m3u":
-            continue
-        if f.name in EXCLUDE_FILES:
-            continue
-        by_file[f.name] = set(extract_playlist_channels(f))
+    for name in sorted(expected):
+        playlist = IPTV_REPO / name
+        if playlist.is_symlink() or not playlist.is_file():
+            raise RuntimeError(f"expected a regular playlist file: {name}")
+        channels = set(extract_playlist_channels(playlist))
+        if not channels or "" in channels:
+            raise RuntimeError(f"playlist has missing channel records: {name}")
+        by_file[name] = channels
     return by_file
 
 
@@ -108,6 +116,9 @@ def sync_map() -> tuple[list[str], list[str]]:
 
     missing = sorted(playlist_channels - mapped_channels)
     extra = sorted(mapped_channels - playlist_channels)
+    enabled = {name for name, config in channels.items() if config.get("enabled")}
+    if enabled and enabled.isdisjoint(playlist_channels):
+        raise RuntimeError("playlist change would remove every enabled channel mapping")
 
     today = datetime.now(BJ_TZ).strftime("%Y-%m-%d")
 
@@ -138,29 +149,27 @@ def sync_map() -> tuple[list[str], list[str]]:
 
 
 def verify_exact() -> None:
-    exclude = ",".join(sorted(EXCLUDE_FILES))
-    run([
-        sys.executable,
-        str(CHECK_SCRIPT),
-        "--dir",
-        str(IPTV_REPO) + "/",
-        "--exclude",
-        exclude,
-        "--require-exact",
-    ], EPG_REPO)
+    # Use the same committed playlist set as sync_map. Local scratch files
+    # do not belong to the published guide or the GitHub checkout.
+    by_file = collect_playlist_channels()
+    listed = set().union(*by_file.values())
+    mapped = set(load_map()["channels"])
+    if listed != mapped:
+        raise RuntimeError(f"channel map differs from playlists ({len(listed - mapped)} missing, "
+                           f"{len(mapped - listed)} extra)")
 
 
 def commit_and_push(missing: list[str], extra: list[str]) -> None:
     run(["git", "config", "user.name", "github-actions[bot]"], EPG_REPO)
     run(["git", "config", "user.email", "41898282+github-actions[bot]@users.noreply.github.com"], EPG_REPO)
-    run(["git", "add", "epg/channel_map.json", "scripts/auto_sync_channel_map.py"], EPG_REPO)
-    diff = run(["git", "diff", "--cached", "--quiet"], EPG_REPO, check=False)
+    run(["git", "add", "epg/channel_map.json"], EPG_REPO)
+    diff = run(["git", "diff", "--cached", "--quiet", "--", "epg/channel_map.json"], EPG_REPO, check=False)
     if diff.returncode == 0:
         print("channel_map already in sync; nothing to commit")
         return
 
     msg = f"chore: auto-sync channel map ({len(missing)} add, {len(extra)} remove)"
-    run(["git", "commit", "-m", msg], EPG_REPO)
+    run(["git", "commit", "--only", "-m", msg, "--", "epg/channel_map.json"], EPG_REPO)
     run(["git", "push", "origin", "main"], EPG_REPO)
     print(msg)
 
