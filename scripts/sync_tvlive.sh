@@ -2,14 +2,7 @@
 # Publish the split M3U files from a single GitHub revision and refresh XMLTV.
 set -euo pipefail
 
-ENV_FILE="/home/ubuntu/.hermes/.env"
-if [[ -f "$ENV_FILE" ]]; then
-    set -a
-    source "$ENV_FILE"
-    set +a
-fi
-export GITHUB_TOKEN
-
+# gh uses the calling user's credentials, including the ubuntu login under cron.
 DEST_DIR="/srv/tvlive"
 LOG="/home/ubuntu/iptv-epg/tvlive_sync.log"
 REPO="Shincyann128/iptv"
@@ -103,9 +96,23 @@ valid_m3u() {
 }
 
 echo "=== $(date '+%Y-%m-%d %H:%M:%S') ==="
+read_revision() {
+    local endpoint="repos/$1/git/ref/heads/main"
+    local -n result=$2
+    if ! result=$(gh api "$endpoint" --jq '.object.sha' 2>"$stage/gh-error"); then
+        if [[ -z ${GH_TOKEN:-}${GITHUB_TOKEN:-} ]] || ! grep -Fq 'HTTP 401' "$stage/gh-error"; then
+            cat "$stage/gh-error" >&2
+            return 1
+        fi
+        echo "GitHub rejected an inherited token (HTTP 401). Retrying with the publisher login."
+        unset GH_TOKEN GITHUB_TOKEN
+        result=$(gh api "$endpoint" --jq '.object.sha') || return 1
+    fi
+    [[ "$result" =~ ^[0-9a-f]{40}$ ]]
+}
+
 sync_playlists() {
-    revision=$(gh api "repos/$REPO/git/ref/heads/main" --jq '.object.sha')
-    [[ "$revision" =~ ^[0-9a-f]{40}$ ]]
+    read_revision "$REPO" revision
     listing=$(gh api "repos/$REPO/contents?ref=$revision" \
         --jq '.[] | select(.type=="file" and (.name | endswith(".m3u")) and .name!="myself.m3u") | [.name,.sha] | @tsv')
     [[ -n "$listing" ]]
@@ -157,8 +164,7 @@ sync_playlists() {
 if [[ ${1:-} != --epg-only ]]; then sync_playlists; fi
 
 # Resolve both public representations at a single immutable Git revision.
-epg_revision=$(gh api "repos/$EPG_REPO/git/ref/heads/main" --jq '.object.sha')
-[[ "$epg_revision" =~ ^[0-9a-f]{40}$ ]]
+read_revision "$EPG_REPO" epg_revision
 epg_listing=$(gh api "repos/$EPG_REPO/contents/epg?ref=$epg_revision" \
     --jq '.[] | select(.type=="file" and (.name=="epg.xml" or .name=="epg.xml.gz")) | [.name,.sha,.size] | @tsv')
 epg_names=(epg.xml epg.xml.gz)
