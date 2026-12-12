@@ -1891,14 +1891,6 @@
       "source": "TW",
       "epg_name": "INULTRA"
     },
-    "INULTRA 4K PL": {
-      "enabled": false,
-      "reason": "源里无对应频道",
-      "playlist_files": [
-        "International4K.m3u"
-      ],
-      "source_hint": "GB"
-    },
     "JCOM BS": {
       "enabled": true,
       "playlist_files": [
@@ -2063,14 +2055,6 @@
       ],
       "source": "HK",
       "epg_name": "Love Nature 4K"
-    },
-    "Love Nature 4K CA": {
-      "enabled": true,
-      "playlist_files": [
-        "International4K.m3u"
-      ],
-      "source": "CA",
-      "epg_name": "Love Nature"
     },
     "MBS": {
       "enabled": true,
@@ -2329,14 +2313,6 @@
       ],
       "source": "JP",
       "epg_name": "映画･チャンネルNECO-HD"
-    },
-    "NESN 4K": {
-      "enabled": true,
-      "playlist_files": [
-        "International4K.m3u"
-      ],
-      "source": "US",
-      "epg_name": "NESN+ New England Sports Network Plus"
     },
     "NEW KPOP": {
       "enabled": false,
@@ -2648,14 +2624,6 @@
       "source": "JP",
       "epg_name": "日テレプラス ドラマ・アニメ・音楽ライブ"
     },
-    "Now Sports 4K 1 HK": {
-      "enabled": true,
-      "playlist_files": [
-        "International4K.m3u"
-      ],
-      "source": "HK",
-      "epg_name": "Now Sports 4K 1"
-    },
     "One Soccer CA": {
       "enabled": true,
       "playlist_files": [
@@ -2852,22 +2820,6 @@
       "source": "JPT",
       "epg_name": "スカイA"
     },
-    "Sky Sports 1 UHD UK": {
-      "enabled": true,
-      "playlist_files": [
-        "International4K.m3u"
-      ],
-      "source": "GB",
-      "epg_name": "Sky Sports Ultra HD 1"
-    },
-    "Sky Sports 2 UHD UK": {
-      "enabled": true,
-      "playlist_files": [
-        "International4K.m3u"
-      ],
-      "source": "GB",
-      "epg_name": "Sky Sports Ultra HD 2"
-    },
     "Sky Sports Action UK": {
       "enabled": true,
       "playlist_files": [
@@ -2883,14 +2835,6 @@
       ],
       "source": "GB",
       "epg_name": "SkySpCricket HD"
-    },
-    "Sky Sports F1 UHD UK": {
-      "enabled": true,
-      "playlist_files": [
-        "International4K.m3u"
-      ],
-      "source": "GB",
-      "epg_name": "SkySp F1 HD"
     },
     "Sky Sports F1 UK": {
       "enabled": true,
@@ -2914,14 +2858,6 @@
       ],
       "source": "GB",
       "epg_name": "SkySp Golf HD"
-    },
-    "Sky Sports Main Event UHD UK": {
-      "enabled": true,
-      "playlist_files": [
-        "International4K.m3u"
-      ],
-      "source": "GB",
-      "epg_name": "SkySpMainEvHD"
     },
     "Sky Sports Main Event UK": {
       "enabled": true,
@@ -3033,14 +2969,6 @@
       "source": "CA",
       "epg_name": "Sportsnet 360 HD"
     },
-    "SportsNet 4K CA": {
-      "enabled": true,
-      "playlist_files": [
-        "International4K.m3u"
-      ],
-      "source": "CA",
-      "epg_name": "Sportsnet 4K"
-    },
     "SportsNet East CA": {
       "enabled": true,
       "playlist_files": [
@@ -3056,14 +2984,6 @@
       ],
       "source": "US",
       "epg_name": "SNY SportsNet New York HD"
-    },
-    "SportsNet ONE 4K CA": {
-      "enabled": true,
-      "playlist_files": [
-        "International4K.m3u"
-      ],
-      "source": "CA",
-      "epg_name": "Sportsnet One HD"
     },
     "SportsNet ONE CA": {
       "enabled": true,
@@ -3120,22 +3040,6 @@
       ],
       "source": "US",
       "epg_name": "Sportsman Channel"
-    },
-    "Stingray Festival 4K CA": {
-      "enabled": false,
-      "reason": "CA源无Festival变体",
-      "playlist_files": [
-        "International4K.m3u"
-      ],
-      "source_hint": "GB"
-    },
-    "Stingray NOW 4K CA": {
-      "enabled": false,
-      "reason": "CA源无NOW变体",
-      "playlist_files": [
-        "International4K.m3u"
-      ],
-      "source_hint": "GB"
     },
     "Stockvoice TV Japan": {
       "enabled": false,
@@ -3285,14 +3189,6 @@
       "source": "GB",
       "epg_name": "TNT Sports 4 HD"
     },
-    "TNT Sports Ultimate UHD UK": {
-      "enabled": true,
-      "playlist_files": [
-        "International4K.m3u"
-      ],
-      "source": "GB",
-      "epg_name": "TNT Sports Ultimate HD"
-    },
     "TOKYO MX1": {
       "enabled": true,
       "source": "JP",
@@ -3337,14 +3233,6 @@
       "source": "TW",
       "epg_name": "TRACE Urban"
     },
-    "TSN 4K CA": {
-      "enabled": true,
-      "playlist_files": [
-        "International4K.m3u"
-      ],
-      "source": "CA",
-      "epg_name": "TSN 4K"
-    },
     "TSN The Ocho CA": {
       "enabled": true,
       "playlist_files": [
@@ -3352,12 +3240,6 @@
       ],
       "source": "CA",
       "epg_name": "TSN HD"
-    },
-    "TSN West 4K CA": {
-      "enabled": true,
-      "source": "CA",
-      "epg_name": "TSN 4K",
-      "notes": "TSN West 4K (CA源只有单一TSN 4K)"
     },
     "TSN1 CA": {
       "enabled": true,
@@ -3628,14 +3510,6 @@
       "enabled": true,
       "source": "JP",
       "epg_name": "Tokyo MX2"
-    },
-    "Travelxp 4K HDR EU": {
-      "enabled": true,
-      "playlist_files": [
-        "International4K.m3u"
-      ],
-      "source": "GB",
-      "epg_name": "Travelxp"
     },
     "V Paradise": {
       "enabled": true,
