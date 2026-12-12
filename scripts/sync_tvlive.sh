@@ -37,6 +37,26 @@ same_blob() {
     [[ -f "$path" ]] && [[ $(git hash-object -- "$path") == "$sha" ]]
 }
 
+valid_m3u() {
+    # Older channel files can be headerless, but every record must have an address.
+    LC_ALL=C awk '
+        NR == 1 { sub(/^\357\273\277/, "") }
+        { sub(/\r$/, ""); sub(/^[ \t]+/, ""); sub(/[ \t]+$/, "") }
+        /^#EXTINF:/ {
+            if (pending) invalid = 1
+            pending = 1
+            next
+        }
+        /^#/ || /^$/ { next }
+        {
+            if ($0 !~ /^[[:alpha:]][[:alnum:]+.-]*:\/\/[^ \t]/) invalid = 1
+            else if (pending) records++
+            pending = 0
+        }
+        END { exit (invalid || pending || records < 1) ? 1 : 0 }
+    ' "$1"
+}
+
 echo "=== $(date '+%Y-%m-%d %H:%M:%S') ==="
 sync_playlists() {
     revision=$(gh api "repos/$REPO/git/ref/heads/main" --jq '.object.sha')
@@ -66,7 +86,7 @@ sync_playlists() {
         fi
 
         gh api "repos/$REPO/git/blobs/$blob" --jq '.content' | base64 -d >"$stage/$name"
-        if ! same_blob "$stage/$name" "$blob" || ! grep -aq '^#EXTINF:' "$stage/$name"; then
+        if ! same_blob "$stage/$name" "$blob" || ! valid_m3u "$stage/$name"; then
             echo "ERROR: failed verification for $remote_name"
             exit 1
         fi

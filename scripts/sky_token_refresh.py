@@ -117,14 +117,20 @@ def refresh(args):
     upstream = candidates()
     selected = args.channel or CHANNELS.values()
     changes, rejected = {}, {}
+    already_selected = []
     deadline = time.monotonic() + 75
     for name in selected:
-        if len(rows.get(name, ())) != 1 or name not in upstream:
-            rejected[name] = "missing_or_ambiguous"
+        target_rows = rows.get(name, ())
+        if len(target_rows) != 1:
+            rejected[name] = "target_missing" if not target_rows else "target_ambiguous"
+            continue
+        if name not in upstream:
+            rejected[name] = "candidate_missing"
             continue
         i, previous = rows[name][0]
         candidate = upstream[name]
         if candidate == previous:
+            already_selected.append(name)
             continue
         if time.monotonic() >= deadline:
             rejected[name] = "verification_budget"
@@ -138,16 +144,22 @@ def refresh(args):
         lines[i] = candidate + preserved_ending
         changes[name] = asdict(result)
 
+    status = "changed" if changes else "unchanged"
+    if rejected:
+        status = "partial" if changes or already_selected else "failed"
+
     state = {
         "last_run": datetime.now(BJ).isoformat(),
         "base_blob": base["sha"], "changed": sorted(changes), "rejected": rejected,
         "media": {name: {k: v for k, v in proof.items() if k != "sequence"}
                   for name, proof in changes.items()},
-        "ok": True,
+        "already_selected": sorted(already_selected),
+        "status": status,
+        "ok": status != "failed",
     }
     if args.dry_run:
         print(json.dumps(state, ensure_ascii=False), flush=True)
-        return
+        return 0 if state["ok"] else 1
 
     final_blob = base["sha"]
     if changes:
@@ -172,6 +184,7 @@ def refresh(args):
 
     write_state(state)
     print(json.dumps(state, ensure_ascii=False), flush=True)
+    return 0 if state["ok"] else 1
 
 
 def main():
@@ -180,16 +193,15 @@ def main():
     p.add_argument("--channel", choices=sorted(CHANNELS.values()), action="append")
     args = p.parse_args()
     if args.dry_run:
-        refresh(args)
-        return
+        return refresh(args)
     with STATE.with_suffix(".lock").open("a") as lock:
         fcntl.flock(lock, fcntl.LOCK_EX | fcntl.LOCK_NB)
-        refresh(args)
+        return refresh(args)
 
 
 if __name__ == "__main__":
     try:
-        main()
+        raise SystemExit(main())
     except (OSError, RuntimeError, ValueError, subprocess.SubprocessError) as exc:
         message = str(exc) if isinstance(exc, (RuntimeError, ValueError)) else type(exc).__name__
         print(json.dumps({"ok": False, "error": message}, ensure_ascii=False), flush=True)

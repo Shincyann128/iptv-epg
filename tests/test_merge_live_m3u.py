@@ -68,3 +68,40 @@ def test_render_adds_source_prefix_and_header_summary():
 
 def test_canonical_group_prefers_esports_keywords_over_basketball_terms():
     assert merge_live_m3u.render_sports_group_title({'sport': '电竞', 'group': '看球通-电竞'}) == '电竞'
+
+
+def test_filtered_and_unparseable_rows_do_not_own_a_live_url():
+    url = 'https://sports.example.invalid/active.m3u8'
+    entries = [
+        {'source': '看球通', 'name': '该场回放', 'url': url},
+        {'source': '未知来源', 'name': '该场赛事', 'url': url},
+        {'source': '看球通', 'name': '该场直播', 'url': url},
+        {'source': '咖啡直播', 'name': '同一路直播', 'url': url},
+        {'source': '看球通', 'name': '无有效地址', 'url': 'ordinary HTML'},
+        {'source': '看球通', 'name': '只有路径', 'url': 'https:///stream.m3u8'},
+    ]
+    result = merge_live_m3u.process_sports_entries(entries)
+    assert [(e['raw_name'], e['url']) for e in result] == [('该场直播', url)]
+
+
+def test_main_preserves_last_good_output_when_all_rows_are_filtered(monkeypatch, tmp_path):
+    dest = tmp_path / 'live.m3u'
+    dest.write_text('previous\n')
+    before = dest.stat().st_mtime_ns
+    monkeypatch.setattr(merge_live_m3u, 'OUTPUT_FILE', dest)
+    fetchers = ('fetch_kqt_entries', 'fetch_kafei_entries', 'fetch_kanqiu_entries',
+                'fetch_liveevent_entries', 'fetch_damizhibo_entries')
+    for fetcher in fetchers:
+        monkeypatch.setattr(merge_live_m3u, fetcher, lambda: [])
+    monkeypatch.setattr(merge_live_m3u, 'fetch_kqt_entries', lambda: [
+        {'source': '看球通', 'name': '篮球回放', 'url': 'https://sports.example.invalid/archive'},
+    ])
+    assert merge_live_m3u.main() == 1
+    assert dest.read_text() == 'previous\n'
+    assert dest.stat().st_mtime_ns == before
+
+    monkeypatch.setattr(merge_live_m3u, 'fetch_kqt_entries', lambda: [
+        {'source': '看球通', 'name': '篮球直播', 'url': 'https://sports.example.invalid/active'},
+    ])
+    assert merge_live_m3u.main() == 0
+    assert '# Total streams: 1' in dest.read_text()

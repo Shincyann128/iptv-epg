@@ -95,6 +95,20 @@ def fresh(rows, now):
                and clock(p.get('start')) < now+timedelta(hours=24) for p in rows)
 
 
+def covers_period(rows, start, end):
+    covered_until = start
+    for row in rows:
+        row_start, row_stop = clock(row.get('start')), clock(row.get('stop'))
+        if row_stop <= covered_until:
+            continue
+        if row_start > covered_until:
+            return False
+        covered_until = row_stop
+        if covered_until >= end:
+            return True
+    return False
+
+
 def overlay(root, feeds, jp, taiwan, now):
     chars = {c.get('id'): c for c in root.findall('channel')}
     if len(chars) != len(root.findall('channel')):
@@ -126,8 +140,16 @@ def overlay(root, feeds, jp, taiwan, now):
                 seen.add((s,e)); prev_end = e
                 q = copy.deepcopy(p); q.attrib.update(channel=name, start=s.strftime('%Y%m%d%H%M%S %z'), stop=e.strftime('%Y%m%d%H%M%S %z'))
                 good.append(q)
-            if not fresh(good,now):
-                if fresh(programmes[name],now):
+            base_rows = programmes[name]
+            has_current = any(
+                p.get('stop') and clock(p.get('start')) <= now < clock(p.get('stop'))
+                for p in base_rows
+            )
+            if has_current and not covers_period(good, now, now+timedelta(hours=18)):
+                print(f'WARNING: incomplete supplemental coverage for {name}; using the current base schedule')
+                continue
+            if not fresh(good, now):
+                if fresh(base_rows, now):
                     print(f'Using fresh existing base schedule for {name}')
                     continue
                 if not good:
@@ -141,7 +163,7 @@ def overlay(root, feeds, jp, taiwan, now):
                     print(f'WARNING: no schedule source for {name}; keeping base data as-is')
                     continue
                 raise ValueError(f'no fresh schedule for {name}; will not publish a partial build')
-            remove.update(programmes[name]); programmes[name] = good; add.extend(good); applied.add(name)
+            remove.update(base_rows); programmes[name] = good; add.extend(good); applied.add(name)
             if name not in chars:
                 c = ET.Element('channel',id=name); ET.SubElement(c,'display-name').text=name
                 new_channels.append(c); chars[name]=c

@@ -91,17 +91,6 @@ def convert_xmltv_time(dt_str: str, source_key: str) -> str:
     return bj_dt.strftime('%Y%m%d%H%M%S +0800')
 
 
-def fix_stop_after_start(start: str, stop: str) -> str:
-    """japanterebi (JP) emits ~3% of rows with stop dated one day BEFORE start
-    (e.g. start 08-06 13:30 -> stop 08-05 15:30). Those are cross-midnight rows
-    whose stop date was written wrongly. Push stop forward one day so ordering
-    is restored; the title/timing otherwise matches the real slot."""
-    if len(start) >= 14 and len(stop) >= 14 and stop[:14] <= start[:14]:
-        dt = datetime.strptime(stop[:14], '%Y%m%d%H%M%S') + timedelta(days=1)
-        return dt.strftime('%Y%m%d%H%M%S') + stop[14:]
-    return stop
-
-
 def should_filter_promo(title: str, target_name: str, duration_min: float) -> bool:
     """Filter promo/INFO fragments that upstream feeds embed next to real
     programmes (they overlap the actual show and produce bogus overlap pairs):
@@ -261,7 +250,7 @@ def count_programmes_per_channel(raw: bytes) -> dict:
     return dict(counts)
 
 
-def empty_title_ratio(raw: bytes) -> float:
+def empty_title_ratio(root: ET.Element) -> float:
     """Ratio of programme rows with empty <title>. Upstream feeds sometimes
     ship thousands of rows whose titles are all blank (epg.pw DE 2026-08-06);
     treating those as data would silently wipe good EPG data on the next build.
@@ -270,7 +259,6 @@ def empty_title_ratio(raw: bytes) -> float:
     reused after clear, so elem.find('title') returns stale/blank nodes (the
     2026-08-06 build falsely read 100% blank titles from healthy sources).
     """
-    root = ET.fromstring(raw)
     progs = root.findall('programme')
     total = len(progs)
     if not total:
@@ -286,6 +274,29 @@ def empty_title_ratio(raw: bytes) -> float:
 EMPTY_TITLE_ABORT_RATIO = 0.5  # >50% blank titles → source is broken, skip it
 
 
+def programme_times(elem: ET.Element, source_key: str) -> tuple[str, str] | None:
+    start_raw = elem.get('start', '').strip()
+    stop_raw = elem.get('stop', '').strip()
+    try:
+        if should_skip_programme(start_raw, stop_raw, source_key):
+            return None
+        start = convert_xmltv_time(start_raw, source_key)
+        stop = convert_xmltv_time(stop_raw, source_key)
+        start_dt, stop_dt = parse_bj_time(start), parse_bj_time(stop)
+    except ValueError:
+        return None
+    if start_dt is None:
+        return None
+    if stop_dt is None or stop_dt > start_dt:
+        return start, stop
+    # japanterebi is known to put the wrong date on some end times. A zero
+    # length, or a reversed timestamp from any other source, is invalid.
+    if source_key == 'JP' and timedelta(0) < start_dt - stop_dt < timedelta(days=1):
+        corrected = stop_dt + timedelta(days=1)
+        return start, corrected.strftime('%Y%m%d%H%M%S +0800')
+    return None
+
+
 def parse_source(source_key: str, url: str, targets_by_epg_name: dict, root_out: ET.Element):
     if not targets_by_epg_name:
         return {"channels": 0, "programmes": 0}
@@ -299,75 +310,70 @@ def parse_source(source_key: str, url: str, targets_by_epg_name: dict, root_out:
     # epg.pw HK <desc> on 2026-12-02), which would crash the whole build. Strip them.
     raw = re.sub(rb'[\x00-\x08\x0b\x0c\x0e-\x1f]', b'', raw)
 
-    # Data-integrity gate: a source whose programmes are mostly blank-titled is
-    # broken upstream (not just sparse) — abort it so we never publish garbage.
-    er = empty_title_ratio(raw)
-    if er > EMPTY_TITLE_ABORT_RATIO:
-        return {
-            "channels": 0,
-            "programmes": 0,
-            "error": f"源数据损坏: {er*100:.0f}% 节目空标题（>50% 阈值）",
-        }
-
     # Full in-memory parse: iterparse+clear is unreliable for child-text reads
     # (element reuse), so we parse once and walk the tree directly.
     try:
         src_root = ET.fromstring(raw)
     except ET.ParseError as exc:
         return {"channels": 0, "programmes": 0, "error": f"XML解析失败: {exc}"}
+    if src_root.tag != 'tv':
+        return {"channels": 0, "programmes": 0, "error": "expected XMLTV root"}
+    # Abort sources dominated by blank titles rather than publish them.
+    er = empty_title_ratio(src_root)
+    if er > EMPTY_TITLE_ABORT_RATIO:
+        return {"channels": 0, "programmes": 0,
+                "error": f"源数据损坏: {er*100:.0f}% 节目空标题（>50% 阈值）"}
 
-    # First pass: count programmes per channel, to prefer channels that have data
+    matched_channels = []
+    for elem in src_root.findall('channel'):
+        names = dict.fromkeys(dn.text.strip() for dn in elem.findall('display-name') if dn.text)
+        matching = [name for name in names if name in targets_by_epg_name]
+        if elem.get('id') and matching:
+            matched_channels.append((elem, matching))
+
+    wanted_ids = {elem.get('id') for elem, _ in matched_channels}
+    programmes = []
     prog_counts = defaultdict(int)
-    for el in src_root.findall('programme'):
-        sid = el.attrib.get('channel', '')
-        if sid:
-            prog_counts[sid] += 1
-    prog_counts = dict(prog_counts)
+    invalid_times = 0
+    for elem in src_root.findall('programme'):
+        source_id = elem.get('channel')
+        if source_id not in wanted_ids:
+            continue
+        times = programme_times(elem, source_key)
+        if times is None:
+            invalid_times += 1
+            continue
+        prog_counts[source_id] += 1
+        programmes.append((elem, *times))
+
+    # Decide ownership independently per EPG name before emitting channels.
+    # Winning a shared name cannot remove an older source ID's other names.
+    claimed_epg_names = {}
+    for elem, names in matched_channels:
+        source_id = elem.get('id')
+        for name in names:
+            previous = claimed_epg_names.get(name)
+            if previous is None or prog_counts[source_id] > prog_counts[previous]:
+                claimed_epg_names[name] = source_id
 
     source_to_targets = defaultdict(list)
     channels_added = 0
     programme_count = 0
     channel_written = set()
     programme_seen = set()
-    claimed_epg_names = {}  # epg_name -> (source_id, prog_count)
     last_programme_by_target = {}
 
-    # First pass: collect all channel mappings
-    for elem in src_root.findall('channel'):
-        names = [dn.text.strip() for dn in elem.findall('display-name') if dn.text]
-        matched_targets = []
-        matched_epg_names = []
+    for elem, names in matched_channels:
+        source_id = elem.get('id')
+        icon_elem = elem.find('icon')
+        icon_src = icon_elem.get('src') if icon_elem is not None else None
         for name in names:
-            targets = targets_by_epg_name.get(name, [])
-            if targets:
-                matched_epg_names.append(name)
-                matched_targets.extend(targets)
-        if not matched_targets:
-            continue
-        source_id = elem.attrib.get('id')
-        this_count = prog_counts.get(source_id, 0)
-        active_epg_names = []
-        for epg_name in matched_epg_names:
-            prev = claimed_epg_names.get(epg_name)
-            if prev is None:
-                claimed_epg_names[epg_name] = (source_id, this_count)
-                active_epg_names.append(epg_name)
-            elif this_count > prev[1]:
-                old_src_id = prev[0]
-                claimed_epg_names[epg_name] = (source_id, this_count)
-                if old_src_id in source_to_targets:
-                    del source_to_targets[old_src_id]
-                active_epg_names.append(epg_name)
-        if active_epg_names:
-            active_targets = []
-            for epg_name in active_epg_names:
-                active_targets.extend(targets_by_epg_name[epg_name])
-            source_to_targets[source_id].extend(active_targets)
-            icon_elem = elem.find('icon')
-            icon_src = icon_elem.attrib.get('src') if icon_elem is not None else None
-            for target_name in active_targets:
+            if claimed_epg_names[name] != source_id:
+                continue
+            for target_name in targets_by_epg_name[name]:
                 if target_name in channel_written:
                     continue
+                source_to_targets[source_id].append(target_name)
                 ch = ET.SubElement(root_out, 'channel', {'id': target_name})
                 dn = ET.SubElement(ch, 'display-name', {'lang': 'zh'})
                 dn.text = target_name
@@ -377,20 +383,12 @@ def parse_source(source_key: str, url: str, targets_by_epg_name: dict, root_out:
                 channels_added += 1
 
     # Second pass: process all programme elements
-    for elem in src_root.findall('programme'):
-        source_id = elem.attrib.get('channel')
-        targets = source_to_targets.get(source_id)
+    for elem, start, stop in programmes:
+        targets = source_to_targets.get(elem.get('channel'))
         if not targets:
-            continue
-        start_raw = elem.attrib.get('start', '')
-        stop_raw = elem.attrib.get('stop', '')
-        if should_skip_programme(start_raw, stop_raw, source_key):
             continue
         title_elem = elem.find('title')
         title = title_elem.text.strip() if title_elem is not None and title_elem.text else ''
-        start = convert_xmltv_time(start_raw, source_key)
-        stop = convert_xmltv_time(stop_raw, source_key)
-        stop = fix_stop_after_start(start, stop)
         duration_min = programme_duration_seconds(start, stop) / 60.0
         for target_name in targets:
             if should_filter_promo(title, target_name, duration_min):
@@ -400,7 +398,7 @@ def parse_source(source_key: str, url: str, targets_by_epg_name: dict, root_out:
                                 target_name, new_prog, start, stop, title, source_key):
                 programme_count += 1
 
-    return {"channels": channels_added, "programmes": programme_count}
+    return {"channels": channels_added, "programmes": programme_count, "invalid_times": invalid_times}
 
 
 def main():
