@@ -39,13 +39,9 @@ CHANNELS = {
     "Sky Sports Main Event": "Sky Sports Main Event UK",
     "Sky Sports Premier League": "Sky Sports Premier League UK",
     "Sky Sports Football": "Sky Sports Football UK",
-    "Sky Sports Cricket": "Sky Sports Cricket UK",
     "Sky Sports F1": "Sky Sports F1 UK",
     "Sky Sports Tennis": "Sky Sports Tennis UK",
     "Sky Sports Action": "Sky Sports Action UK",
-    "Sky Sports Racing": "Sky Sports Racing UK",
-    "Sky Sports Mix": "Sky Sports Mix UK",
-    "Sky Sports Golf": "Sky Sports Golf UK",
 }
 
 

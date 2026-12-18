@@ -143,14 +143,6 @@
       ],
       "source_hint": "US"
     },
-    "ACC Network": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "ACC Network"
-    },
     "ANIMAX": {
       "enabled": true,
       "playlist_files": [
@@ -241,14 +233,6 @@
       ],
       "source": "CA",
       "epg_name": "Al Jazeera English"
-    },
-    "Altitude Sports": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "Altitude Sports"
     },
     "Animal Planet": {
       "enabled": true,
@@ -625,22 +609,6 @@
         "Beijing-Full.m3u"
       ]
     },
-    "Big Ten Network": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "Big Ten Network HD"
-    },
-    "Billiard TV": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "Billiard TV"
-    },
     "Bloomberg": {
       "enabled": true,
       "playlist_files": [
@@ -666,22 +634,6 @@
       "source_hint": "JP",
       "source": "TW",
       "epg_name": "Bloomberg TV"
-    },
-    "Bowling TV": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "Bowling TV"
-    },
-    "CBS Sports Golazo Network": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "CBS Sports Golazo Network"
     },
     "CBS Sports Network": {
       "enabled": true,
@@ -1380,14 +1332,6 @@
       "source": "JP",
       "epg_name": "チャンネル銀河　歴史ドラマ・サスペンス・日本のうた"
     },
-    "Chicago Sports Network": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "CHSN Chicago Sports Network"
-    },
     "CinemaWorld": {
       "enabled": true,
       "playlist_files": [
@@ -1403,14 +1347,6 @@
         "International4K.m3u"
       ],
       "source_hint": "GB"
-    },
-    "DAZN Ringside": {
-      "enabled": false,
-      "reason": "auto-added 2026-08-29, needs EPG config",
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source_hint": "US"
     },
     "DLife": {
       "enabled": true,
@@ -1478,14 +1414,6 @@
       "epg_name": "ESPN HD",
       "notes": ""
     },
-    "ESPN Deportes": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "ESPN Deportes HD"
-    },
     "ESPN2": {
       "enabled": true,
       "source": "US",
@@ -1497,18 +1425,6 @@
       "source": "US",
       "epg_name": "ESPN8 The Ocho",
       "reason": "US 源无此频道(epg.pw 未收录 ESPN8)"
-    },
-    "ESPNEWS": {
-      "enabled": true,
-      "source": "US",
-      "epg_name": "ESPNEWS HD",
-      "notes": ""
-    },
-    "ESPNU": {
-      "enabled": true,
-      "source": "US",
-      "epg_name": "ESPNU HD",
-      "notes": ""
     },
     "Eisei Gekijo": {
       "enabled": true,
@@ -1557,14 +1473,6 @@
       ],
       "source_hint": "JP"
     },
-    "FIFA+": {
-      "enabled": false,
-      "reason": "auto-added 2026-08-29, needs EPG config",
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source_hint": "US"
-    },
     "FILMRISE Anime (TCL)": {
       "enabled": false,
       "reason": "auto-added 2026-09-08, needs EPG config",
@@ -1580,27 +1488,11 @@
       ],
       "source_hint": "JP"
     },
-    "FOX Deportes": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "Fox Deportes HD"
-    },
     "FOX LOCAL Dallas-Fort Worth": {
       "enabled": true,
       "source": "US",
       "epg_name": "KDFW-DT",
       "notes": "复用KDFW-DT节目单"
-    },
-    "FOX Soccer Plus": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "Fox Soccer Plus HD"
     },
     "FRANCE24 英文台": {
       "enabled": true,
@@ -1617,14 +1509,6 @@
       ],
       "source": "US",
       "epg_name": "FS1 HD"
-    },
-    "FS2": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "FS2 HD"
     },
     "FUELTV": {
       "enabled": false,
@@ -1646,14 +1530,6 @@
       "source": "JP",
       "epg_name": "ファミリー劇場"
     },
-    "Fight Network": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "Fight Network"
-    },
     "Fighting TV Samurai": {
       "enabled": true,
       "source": "JP",
@@ -1663,14 +1539,6 @@
       "enabled": true,
       "source": "JP",
       "epg_name": "釣りビジョンHD"
-    },
-    "Fubo Sports Network": {
-      "enabled": false,
-      "reason": "auto-added 2026-08-29, needs EPG config",
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source_hint": "US"
     },
     "Fuji TV": {
       "enabled": true,
@@ -1808,14 +1676,6 @@
       ],
       "source": "TW",
       "epg_name": "HBO"
-    },
-    "HBO Boxing": {
-      "enabled": false,
-      "reason": "auto-added 2026-08-29, needs EPG config",
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source_hint": "US"
     },
     "HISTORY CHANNEL": {
       "enabled": false,
@@ -1993,14 +1853,6 @@
       "source": "JP",
       "epg_name": "キッズステーション HD"
     },
-    "LFCTV UK": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "GB",
-      "epg_name": "LFCTV HD"
-    },
     "LUXE TV Channel": {
       "enabled": true,
       "playlist_files": [
@@ -2083,14 +1935,6 @@
         "Japan-Backup.m3u"
       ]
     },
-    "MLB Network": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "MLB Network HD"
-    },
     "MOMO親子台": {
       "enabled": true,
       "playlist_files": [
@@ -2099,22 +1943,6 @@
       ],
       "source": "TW",
       "epg_name": "MOMO親子台"
-    },
-    "MSG": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "MSG National"
-    },
-    "MSGSN": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "MSG National"
     },
     "MTV": {
       "enabled": true,
@@ -2129,14 +1957,6 @@
       "source": "JP",
       "epg_name": "MUSIC ON! TV（エムオン!）"
     },
-    "MUTV UK": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "GB",
-      "epg_name": "MUTV HD"
-    },
     "MagellanTV頻道": {
       "enabled": true,
       "playlist_files": [
@@ -2144,14 +1964,6 @@
       ],
       "source": "TW",
       "epg_name": "麥哲倫頻道 HD"
-    },
-    "Marquee Sports Network": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "Marquee Sports Network HD"
     },
     "Me-Tele NEXT": {
       "enabled": false,
@@ -2244,67 +2056,11 @@
       "source": "JP",
       "epg_name": "ミステリーチャンネル"
     },
-    "NASCAR Channel": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "NASCAR Channel"
-    },
-    "NBA TV": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "NBA TV HD"
-    },
     "NBC 5 Dallas-Fort Worth News": {
       "enabled": true,
       "source": "US",
       "epg_name": "KXAS-DT",
       "notes": "Dallas NBC本地台"
-    },
-    "NBC Sports Bay Area": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "NBC Sports Bay Area HD"
-    },
-    "NBC Sports Boston": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "NBC Sports Boston HD"
-    },
-    "NBC Sports California": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "NBC Sports California HD"
-    },
-    "NBC Sports NOW": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "NBC Sports Now"
-    },
-    "NBC Sports Philadelphia": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "NBC Sports Philadelphia HD"
     },
     "NECO Ch": {
       "enabled": true,
@@ -2320,22 +2076,6 @@
       "playlist_files": [
         "Japan-Backup.m3u"
       ]
-    },
-    "NFL Network": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "NFL Network HD"
-    },
-    "NFL RedZone": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "NFL RedZone HD"
     },
     "NHK BS": {
       "enabled": true,
@@ -2506,14 +2246,6 @@
       "source": "JP",
       "epg_name": "NHK東京　教育"
     },
-    "NHL Network": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "NHL Network HD"
-    },
     "NTV": {
       "enabled": true,
       "source": "JPT",
@@ -2624,22 +2356,6 @@
       "source": "JP",
       "epg_name": "日テレプラス ドラマ・アニメ・音楽ライブ"
     },
-    "One Soccer CA": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "CA",
-      "epg_name": "Sportsnet One HD"
-    },
-    "PFL": {
-      "enabled": false,
-      "reason": "auto-added 2026-08-29, needs EPG config",
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source_hint": "US"
-    },
     "Pet Club TV": {
       "enabled": true,
       "playlist_files": [
@@ -2664,30 +2380,6 @@
       "source": "JP",
       "epg_name": "アイドル専門チャンネルＰｉｇｏｏ"
     },
-    "PokerGO": {
-      "enabled": false,
-      "reason": "auto-added 2026-08-29, needs EPG config",
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source_hint": "US"
-    },
-    "Premier Sports 1 UK": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "GB",
-      "epg_name": "Premier Sports 1 HD"
-    },
-    "Premier Sports 2 UK": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "GB",
-      "epg_name": "Premier Sports 2 HD"
-    },
     "QVC": {
       "enabled": true,
       "source": "JP",
@@ -2700,14 +2392,6 @@
       ],
       "source": "JP",
       "epg_name": "ＱＶＣ（キューヴィーシー）"
-    },
-    "RACER Network": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "RACER Network HD"
     },
     "ROCK Action": {
       "enabled": true,
@@ -2732,22 +2416,6 @@
       ],
       "source": "TW",
       "epg_name": "ROCK Xstream搖滾極限頻道"
-    },
-    "Racing TV UK": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "GB",
-      "epg_name": "Racing TV HD"
-    },
-    "Red Bull TV": {
-      "enabled": false,
-      "reason": "auto-added 2026-08-29, needs EPG config",
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source_hint": "US"
     },
     "Reuters": {
       "enabled": false,
@@ -2776,14 +2444,6 @@
       ],
       "source": "TW",
       "epg_name": "SBN全球財經台"
-    },
-    "SEC Network": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "SEC Network HD"
     },
     "STOCK VOICE": {
       "enabled": false,
@@ -2828,14 +2488,6 @@
       "source": "GB",
       "epg_name": "SkySp ActionHD"
     },
-    "Sky Sports Cricket UK": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "GB",
-      "epg_name": "SkySpCricket HD"
-    },
     "Sky Sports F1 UK": {
       "enabled": true,
       "source": "GB",
@@ -2851,14 +2503,6 @@
       "source": "GB",
       "epg_name": "Sky Sports Football HD"
     },
-    "Sky Sports Golf UK": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "GB",
-      "epg_name": "SkySp Golf HD"
-    },
     "Sky Sports Main Event UK": {
       "enabled": true,
       "playlist_files": [
@@ -2867,22 +2511,6 @@
       "source": "GB",
       "epg_name": "SkySpMainEvHD"
     },
-    "Sky Sports Mix UK": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "GB",
-      "epg_name": "SkySp Mix HD"
-    },
-    "Sky Sports News UK": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "GB",
-      "epg_name": "SkySp News HD"
-    },
     "Sky Sports Premier League UK": {
       "enabled": true,
       "playlist_files": [
@@ -2890,14 +2518,6 @@
       ],
       "source": "GB",
       "epg_name": "SkySp PL HD"
-    },
-    "Sky Sports Racing UK": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "GB",
-      "epg_name": "SkySp Racing HD"
     },
     "Sky Sports Tennis UK": {
       "enabled": true,
@@ -2912,14 +2532,6 @@
       "source": "JP",
       "epg_name": "TAKARAZUKA SKY STAGE"
     },
-    "Space City Home Network": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "Space City Home Network HD"
-    },
     "Space Shower TV": {
       "enabled": true,
       "source": "JP",
@@ -2931,22 +2543,6 @@
       "playlist_files": [
         "Japan-Backup.m3u"
       ]
-    },
-    "Spectrum SportsNet": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "Spectrum SportsNet Lakers HD"
-    },
-    "Spectrum SportsNet LA": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "Spectrum SportsNet Lakers HD"
     },
     "Sport Live Plus": {
       "enabled": true,
@@ -2961,30 +2557,6 @@
       "source": "JPT",
       "epg_name": "スポーツライブ＋"
     },
-    "SportsNet 360 CA": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "CA",
-      "epg_name": "Sportsnet 360 HD"
-    },
-    "SportsNet East CA": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "CA",
-      "epg_name": "Sportsnet East HD"
-    },
-    "SportsNet New York": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "SNY SportsNet New York HD"
-    },
     "SportsNet ONE CA": {
       "enabled": true,
       "playlist_files": [
@@ -2992,54 +2564,6 @@
       ],
       "source": "CA",
       "epg_name": "Sportsnet One HD"
-    },
-    "SportsNet Ontario CA": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "CA",
-      "epg_name": "Sportsnet Ontario HD"
-    },
-    "SportsNet Pacific CA": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "CA",
-      "epg_name": "Sportsnet (Pacific) HD"
-    },
-    "SportsNet Pittsburgh": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "SportsNet Pittsburgh HD"
-    },
-    "SportsNet West CA": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "CA",
-      "epg_name": "Sportsnet West HD"
-    },
-    "SportsNet World CA": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "CA",
-      "epg_name": "Sportsnet World HD"
-    },
-    "Sportsman Channel": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "Sportsman Channel"
     },
     "Stockvoice TV Japan": {
       "enabled": false,
@@ -3054,22 +2578,6 @@
       "playlist_files": [
         "Japan-Backup.m3u"
       ]
-    },
-    "Strongman Champions League": {
-      "enabled": false,
-      "reason": "auto-added 2026-08-29, needs EPG config",
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source_hint": "US"
-    },
-    "Super Tennis IT": {
-      "enabled": false,
-      "reason": "auto-added 2026-08-29, needs EPG config",
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source_hint": "US"
     },
     "TBS": {
       "enabled": true,
@@ -3233,14 +2741,6 @@
       "source": "TW",
       "epg_name": "TRACE Urban"
     },
-    "TSN The Ocho CA": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "CA",
-      "epg_name": "TSN HD"
-    },
     "TSN1 CA": {
       "enabled": true,
       "playlist_files": [
@@ -3256,38 +2756,6 @@
       ],
       "source": "CA",
       "epg_name": "TSN 2"
-    },
-    "TSN3 CA": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "CA",
-      "epg_name": "TSN 3"
-    },
-    "TSN4 CA": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "CA",
-      "epg_name": "TSN 4"
-    },
-    "TSN5 CA": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "CA",
-      "epg_name": "TSN 5"
-    },
-    "TUDN": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "TUDN"
     },
     "TV Asahi": {
       "enabled": true,
@@ -3450,14 +2918,6 @@
       "source": "US",
       "epg_name": "Tennis Channel HD"
     },
-    "Tennis Channel 2": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "Tennis Channel HD"
-    },
     "Tetsudo Channel": {
       "enabled": true,
       "source": "JP",
@@ -3559,30 +3019,6 @@
         "Japan.m3u"
       ],
       "source_hint": "JP"
-    },
-    "Willow": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "Willow Cricket HD"
-    },
-    "World Poker Tour": {
-      "enabled": false,
-      "reason": "auto-added 2026-08-29, needs EPG config",
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source_hint": "US"
-    },
-    "YES Network": {
-      "enabled": true,
-      "playlist_files": [
-        "Sports.m3u"
-      ],
-      "source": "US",
-      "epg_name": "Yes Network"
     },
     "[V]頻道": {
       "enabled": true,
