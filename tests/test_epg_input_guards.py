@@ -135,3 +135,29 @@ def test_healthy_checkout_allows_ordinary_map_changes(map_checkout):
     channels = json.loads(path.read_text(encoding='utf8'))['channels']
     assert channels['Retained']['enabled']
     assert not channels['New']['enabled']
+
+
+def test_cleanup_prevents_overlapping_airtimes():
+    root = ET.Element('tv')
+    channel(root, 'x', 'x')
+    a,b,c = [f'20261219{h}0000 +0800' for h in (10,11,12)]
+    for start, stop in [(a,c),(a,c),(b,c),(c,a)]:
+        programme(root,'x',start,stop,'show')
+    supplement.clean(root)
+    assert [(p.get('start'),p.get('stop')) for p in root.findall('programme')] == [(a,b),(b,c)]
+
+
+def test_taiwan_failure_is_local(monkeypatch):
+    tw = supplement.tw
+    monkeypatch.setattr(supplement.time,'sleep',lambda _:None)
+    monkeypatch.setattr(tw,'fetch',lambda _:b'')
+    def bad(_):
+        raise ValueError()
+    def ok(_):
+        today = datetime.now(supplement.BJ).replace(hour=0,minute=0,second=0,microsecond=0)
+        return [(today+timedelta(hours=i),today+timedelta(hours=i+1),'title') for i in range(48)]
+    monkeypatch.setattr(tw,'parse_cti',bad)
+    monkeypatch.setattr(tw,'parse_ls',ok)
+    monkeypatch.setattr(tw,'parse_cna',ok)
+    monkeypatch.setattr(supplement,'previous_rows',lambda *_:{})
+    assert {p.get('channel') for p in supplement.tw_extras()} == {'龍祥時代','cna'}

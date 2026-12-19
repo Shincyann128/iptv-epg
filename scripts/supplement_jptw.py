@@ -9,6 +9,8 @@ import gzip
 from pathlib import Path
 import re
 import time
+import subprocess
+import io
 from urllib.parse import urlencode
 import xml.etree.ElementTree as ET
 from zoneinfo import ZoneInfo
@@ -57,16 +59,73 @@ def tw_extras():
     today = now.date()
     end = today+timedelta(days=8)
     query = urlencode(dict(chid=52, start=today-timedelta(days=1), end=end, callback='ctiEPG'))
-    rows = {'中天新聞台':tw.parse_cti(tw.fetch(tw.CTI+'?'+query)),
-            '龍祥時代':tw.parse_ls(tw.fetch(tw.LS)),
-            'cna':tw.parse_cna(tw.fetch(tw.TW))}
-    guide = ET.fromstring(tw.format_guide(rows,today,end,optional_channels={'龍祥時代'}))
-    ls_programmes = guide.findall('programme[@channel="龍祥時代"]')
-    if ls_programmes and not fresh(ls_programmes, now):
-        print('WARNING: LS TIME guide is too short; retaining the base schedule')
-        for programme in ls_programmes:
-            guide.remove(programme)
-    return guide
+    fetchers = {
+        '中天新聞台': lambda: tw.parse_cti(tw.fetch(tw.CTI+'?'+query)),
+        '龍祥時代': lambda: tw.parse_ls(tw.fetch(tw.LS)),
+        'cna': lambda: tw.parse_cna(tw.fetch(tw.TW)),
+    }
+    result = ET.Element('tv')
+    previous = None
+    for cid, fetch in fetchers.items():
+        def single():
+            data = tw.format_guide({cid:fetch()}, today, end, optional_channels=set(fetchers)-{cid})
+            rows = [p for p in ET.fromstring(data).findall('programme')
+                    if p.get('channel') == cid and p.get('stop')]
+            if not fresh(rows, now):
+                raise ValueError('short supplemental schedule')
+            return rows
+        try:
+            result.extend(retry(single))
+        except (RuntimeError, LookupError, TypeError, AttributeError) as exc:
+            if previous is None:
+                previous = previous_rows(set(fetchers), now)
+            rows = previous.get(cid, [])
+            print(f'::warning::{cid} supplement unavailable ({type(exc).__name__}), valid prior rows: {len(rows)}')
+            result.extend(rows)
+    return result
+
+
+def previous_rows(wanted, now):
+    valid = defaultdict(list)
+    try:
+        data = subprocess.check_output(['git','show','HEAD:epg/epg.xml.gz'], stderr=subprocess.DEVNULL)
+        for _, p in ET.iterparse(gzip.GzipFile(fileobj=io.BytesIO(data))):
+            if p.tag != 'programme':
+                continue
+            cid = p.get('channel')
+            if cid in wanted and p.get('stop') and p.findtext('title'):
+                if clock(p.get('stop')) > max(now, clock(p.get('start'))):
+                    valid[cid].append(copy.deepcopy(p))
+            p.clear()
+    except (OSError, subprocess.CalledProcessError, ValueError, TypeError, EOFError, ET.ParseError):
+        print('::warning::Previous version unavailable, keeping base schedules')
+        return {}
+    return valid
+
+
+def clean(root):
+    channels = {c.get('id') for c in root.findall('channel')}
+    clean_rows = []
+    removed = 0
+    for cid, rows in row_index(root).items():
+        accepted = []
+        for p in sorted(rows, key=lambda p: clock(p.get('start'))):
+            if (cid not in channels or not p.get('stop') or not (p.findtext('title') or '').strip()
+                    or clock(p.get('start')) >= clock(p.get('stop'))):
+                removed += 1
+                continue
+            if accepted and clock(accepted[-1].get('stop')) > clock(p.get('start')):
+                if accepted[-1].get('start') == p.get('start'):
+                    removed += 1
+                    continue
+                accepted[-1].set('stop', p.get('start'))
+                removed += 1
+            accepted.append(p)
+        clean_rows.extend(accepted)
+    if not clean_rows:
+        raise ValueError('empty schedule after validation')
+    root[:] = [c for c in root if c.tag != 'programme'] + clean_rows
+    print('XMLTV rows removed or shortened:', removed)
 
 
 def osaka_extras():
@@ -148,7 +207,11 @@ def overlay(root, feeds, jp, taiwan, now):
             if has_current and not covers_period(good, now, now+timedelta(hours=18)):
                 print(f'WARNING: incomplete supplemental coverage for {name}; using the current base schedule')
                 continue
-            if not fresh(good, now):
+            if incoming.get('optional') == 'yes' and not fresh(good, now):
+                if fresh(base_rows, now) or not good:
+                    continue
+                print(f'::warning::Using limited remaining coverage for {name}')
+            elif not fresh(good, now):
                 if fresh(base_rows, now):
                     print(f'Using fresh existing base schedule for {name}')
                     continue
@@ -195,6 +258,7 @@ def main():
     now=datetime.now(BJ)
     with ThreadPoolExecutor(max_workers=4) as pool:
         base, osaka_xml, tw_xml, fast = [f.result() for f in [pool.submit(retry,fn) for fn in (base_extras, osaka_extras, tw_extras, fast_extras)]]
+    tw_xml.set('optional','yes')
     fast_xml, external = fast
     official = {i:u for _,i,u in external if i in FAST_IDS}
     fast_targets = {}
@@ -208,6 +272,7 @@ def main():
     xml = args.epg_dir/'epg.xml'
     tree=ET.parse(xml)
     applied,aliases,missing=overlay(tree.getroot(),guides,jp,taiwan,now)
+    clean(tree.getroot())
     ET.indent(tree,space='  ')
     data=ET.tostring(tree.getroot(), encoding='utf-8', xml_declaration=True)
     xml.write_bytes(data)
