@@ -290,6 +290,13 @@
       "epg_name": "BBC Two HD",
       "notes": ""
     },
+    "BRTV体育休闲 · 家庭直连": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-20, needs EPG config",
+      "playlist_files": [
+        "homeonly.m3u"
+      ]
+    },
     "BRTV体育休闲高清": {
       "enabled": true,
       "source": "BJ",
@@ -338,6 +345,13 @@
         "Beijing-Full.m3u"
       ]
     },
+    "BRTV影视 · 家庭直连": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-20, needs EPG config",
+      "playlist_files": [
+        "homeonly.m3u"
+      ]
+    },
     "BRTV影视高清": {
       "enabled": true,
       "source": "BJ",
@@ -352,6 +366,13 @@
       "epg_name": "BRTV文艺",
       "playlist_files": [
         "Beijing-Full.m3u"
+      ]
+    },
+    "BRTV文艺 · 家庭直连": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-20, needs EPG config",
+      "playlist_files": [
+        "homeonly.m3u"
       ]
     },
     "BRTV文艺高清": {
@@ -370,6 +391,13 @@
         "Beijing-Full.m3u"
       ]
     },
+    "BRTV新闻 · 家庭直连": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-20, needs EPG config",
+      "playlist_files": [
+        "homeonly.m3u"
+      ]
+    },
     "BRTV新闻高清": {
       "enabled": true,
       "source": "BJ",
@@ -384,6 +412,13 @@
       "epg_name": "BRTV生活",
       "playlist_files": [
         "Beijing-Full.m3u"
+      ]
+    },
+    "BRTV生活 · 家庭直连": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-20, needs EPG config",
+      "playlist_files": [
+        "homeonly.m3u"
       ]
     },
     "BRTV生活高清": {
@@ -402,6 +437,13 @@
         "Beijing-Full.m3u"
       ]
     },
+    "BRTV纪实科教 · 家庭直连": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-20, needs EPG config",
+      "playlist_files": [
+        "homeonly.m3u"
+      ]
+    },
     "BRTV纪实科教高清": {
       "enabled": true,
       "source": "BJ",
@@ -416,6 +458,13 @@
       "epg_name": "BRTV财经",
       "playlist_files": [
         "Beijing-Full.m3u"
+      ]
+    },
+    "BRTV财经 · 家庭直连": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-20, needs EPG config",
+      "playlist_files": [
+        "homeonly.m3u"
       ]
     },
     "BRTV财经高清": {
@@ -3909,6 +3958,13 @@
         "Beijing-Qingdao.m3u"
       ]
     },
+    "北京卫视 · 家庭直连": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-20, needs EPG config",
+      "playlist_files": [
+        "homeonly.m3u"
+      ]
+    },
     "北京卫视4K": {
       "enabled": false,
       "reason": "auto-added 2026-09-06, needs EPG config",
@@ -4219,6 +4275,13 @@
       ],
       "source": "TW",
       "epg_name": "博斯魅力台"
+    },
+    "卡酷少儿 · 家庭直连": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-20, needs EPG config",
+      "playlist_files": [
+        "homeonly.m3u"
+      ]
     },
     "原住民族電視台": {
       "enabled": true,
