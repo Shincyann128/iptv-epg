@@ -4021,6 +4021,13 @@
         "Beijing-Qingdao.m3u"
       ]
     },
+    "北京新闻 5": {
+      "enabled": false,
+      "reason": "auto-added 2026-12-20, needs EPG config",
+      "playlist_files": [
+        "Beijing-Qingdao.m3u"
+      ]
+    },
     "北京朝阳": {
       "enabled": false,
       "reason": "auto-added 2026-10-19, needs EPG config",
